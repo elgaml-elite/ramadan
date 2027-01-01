@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#1E4436">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="إسماعيل الجمل">
+<title>إسماعيل الجمل — رفيقك في رمضان</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="intro">
+  <svg class="cr" width="132" height="132" viewBox="0 0 100 100" fill="none">
+    <circle cx="50" cy="50" r="42" fill="#C6A15B" fill-opacity=".07"/>
+    <path d="M62 22a30 30 0 100 56 33 33 0 110-56z" fill="#C6A15B" fill-opacity=".92"/>
+    <path d="M80 24l2.2 5.8 6 .5-4.6 3.9 1.4 5.9-5-3.3-5 3.3 1.4-5.9-4.6-3.9 6-.5z" fill="#C6A15B" fill-opacity=".75"/>
+  </svg>
+  <div class="nm">إسماعيل الجمل</div>
+  <div class="hl"></div>
+  <div class="tg">رفيقك في رمضان</div>
+  <div class="dm">الرجاء الدعاء لوالدتي بالرحمة</div>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+</div>
+
+<div id="app" class="hidden">
+  <main id="main">
+    <section id="scr-home" class="scr"></section>
+    <section id="scr-prayer" class="scr"></section>
+    <section id="scr-quran" class="scr"></section>
+    <section id="scr-habits" class="scr"></section>
+    <section id="scr-message" class="scr"></section>
+    <section id="scr-settings" class="scr"></section>
+  </main>
+  <nav id="nav">
+    <button class="nv" data-go="home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg>الرئيسية</button>
+    <button class="nv" data-go="quran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h7v16H4z"/><path d="M13 4h7v16h-7z"/></svg>المصحف</button>
+    <button class="nv" data-go="prayer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.6"/></svg>الصلوات</button>
+    <button class="nv" data-go="habits"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 19V5h14v14z"/><path d="M8 12l2.5 2.5L16 9"/></svg>العادات</button>
+    <button class="nv" data-go="settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>المزيد</button>
+  </nav>
+</div>
+<div id="reader" class="reader">
+  <div class="rh">
+    <button class="back" id="rdClose">›</button>
+    <b id="rdTitle">المصحف</b>
+    <div style="display:flex;gap:8px">
+      <button class="back" id="rdMinus" style="width:34px;height:34px;font-size:14px">A−</button>
+      <button class="back" id="rdPlus" style="width:34px;height:34px;font-size:14px">A+</button>
+    </div>
+  </div>
+  <div class="body" id="rdBody"></div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="data/messages.js"></script>
+<script src="data/quran.js"></script>
+<script src="js/prayer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
