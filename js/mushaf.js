@@ -80,7 +80,8 @@
       else if(x.t==='b'){ s+='<div class="mf-ln mf-bism"><span class="w">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</span></div>'; }
       else {
         s+='<div class="mf-ln">';
-        x.ws.forEach(function(w){
+        x.ws.forEach(function(w,i){
+          if(i) s+=' ';
           s+='<span class="w" data-loc="'+w.loc+'">'+w.w+(w.num? ' <span class="ay">'+w.num+'</span>':'')+'</span>';
         });
         s+='</div>';
@@ -94,36 +95,35 @@
   function sizePage(){
     if(!stage||!pageEl) return;
     var sb=stage.getBoundingClientRect();
-    var pw=sb.width-10, ph=sb.height-8;
-    var w=Math.min(pw, ph*0.60), h=w/0.60;
-    if(pageEl && pageEl._needH && pageEl._needH<h) h=pageEl._needH;
-    wrap.style.width=w+'px'; wrap.style.height=h+'px';
+    var pw=sb.width-12, ph=sb.height-12;
+    var R=0.665;                                   /* نسبة الصفحة المطبوعة: عرض/ارتفاع */
+    var h=ph, w=h*R;
+    if(w>pw){ w=pw; h=w/R; }
+    wrap.style.width=Math.floor(w)+'px'; wrap.style.height=Math.floor(h)+'px';
     if(location.search.indexOf('dbg')>=0){ document.body.setAttribute('data-dbg', JSON.stringify({sbw:sb.width,sbh:sb.height,w:w,h:h,pageW:pageEl.getBoundingClientRect().width,lines:pageEl.querySelector('.mf-lines')?pageEl.querySelector('.mf-lines').clientHeight:0,fs:pageEl.style.getPropertyValue('--mffs'),cvw:cv?cv.width:0,cvh:cv?cv.height:0,ink:(st().mf&&st().mf.ink&&st().mf.ink[cur]||[]).length,hl:(st().mf&&st().mf.hl&&st().mf.hl[cur]||[]).length})); }
   }
   function fit(){
     if(!pageEl) return;
-    wrap.style.height='';                       /* ارتفاع مؤقت لحساب المقاس */
     sizePage();
     var box=pageEl.querySelector('.mf-lines'); if(!box) return;
-    var h=box.clientHeight, n=box.children.length||15;
-    var base=Math.max(9, (h/n)/1.60);
-    pageEl.style.setProperty('--mffs', base+'px');
-    var lns=[].slice.call(box.querySelectorAll('.mf-ln:not(.mf-surah):not(.mf-bism)'));
-    var minR=9;
-    lns.forEach(function(ln){
-      var nat=0; [].forEach.call(ln.children,function(c){ nat+=c.getBoundingClientRect().width; });
-      var avail=ln.clientWidth;
-      if(nat>0) minR=Math.min(minR, avail/nat);
+    var n=box.children.length||15;
+    var availW=box.clientWidth, availH=box.clientHeight;
+    /* 1) أكبر مقاس يخلي أطول سطر يدخل في العرض */
+    var PROBE=20;
+    pageEl.style.setProperty('--mffs', PROBE+'px');
+    var minR=1;
+    [].forEach.call(box.querySelectorAll('.mf-ln'),function(ln){
+      ln.style.width=availW+'px';
+      var nat=ln.scrollWidth;
+      if(nat>0) minR=Math.min(minR, availW/nat);
     });
-    var fs=base*Math.min(1,minR)*0.995;
+    var fsW=PROBE*minR*0.985;
+    /* 2) وأكبر مقاس يخلي عدد السطور يدخل في الارتفاع */
+    var fsH=(availH/n)/1.62;
+    var fs=Math.max(8,Math.min(fsW,fsH));
     pageEl.style.setProperty('--mffs', fs.toFixed(2)+'px');
-    /* نقصّر الصفحة على قد النص عشان السطور تبقى قريبة من بعضها زي المصحف المطبوع */
-    var hd=pageEl.querySelector('.mf-head'), ft=pageEl.querySelector('.mf-foot');
-    var chrome=(hd?hd.offsetHeight:0)+(ft?ft.offsetHeight:0)+26;
-    var need=Math.round(n*fs*1.60 + chrome);
-    var maxH=wrap.clientHeight;
-    pageEl._needH = Math.round(need*1.16);
-    if(need>0 && pageEl._needH<maxH){ wrap.style.height=pageEl._needH+'px'; }
+    var lh=Math.max(1.35, Math.min(2.0, (availH/n)/fs));
+    pageEl.style.setProperty('--mflh', lh.toFixed(3));
     if(typeof paintInk==='function') setTimeout(paintInk,30);
   }
 
@@ -258,6 +258,8 @@
 
     // toolbar
     $('#mushaf').addEventListener('click',function(e){
+      var mb0=e.target.closest('[data-mfmode]');
+      if(mb0){ var mm=mb0.getAttribute('data-mfmode'); setMode(mode===mm?'read':mm); return; }
       var b=e.target.closest('[data-mfact]'); if(!b) return;
       var a=b.getAttribute('data-mfact');
       if(a==='back'){ close(); }
@@ -274,8 +276,6 @@
         var S2=st(); if(S2.mf&&S2.mf.ink&&S2.mf.ink[cur]&&S2.mf.ink[cur].length){ S2.mf.ink[cur].pop(); if(window.SAVE) window.SAVE(); paintInk(); toastMini('اتشال آخر خط'); }
       }
       else if(a==='idx'){ openIndex(); }
-      var mb=e.target.closest('[data-mfmode]');
-      if(mb) setMode(mb.getAttribute('data-mfmode'));
     });
   }
 
