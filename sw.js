@@ -1,8 +1,8 @@
-var C='tawba-v115';
+var C='tawba-v116';
 var F=['./','./index.html','./app.css','./app.js','./manifest.webmanifest',
 './js/prayer.js','./js/mushaf.js','./js/glass.js',
 './data/messages.js','./data/quran.js','./data/sins.js','./data/stories.js','./data/occasions.js',
-'./fonts/Amiri-Regular.ttf','./fonts/Amiri-Bold.ttf',
+'./fonts/Amiri-Regular.ttf','./fonts/ScheherazadeNew.woff2','./fonts/Amiri-Bold.ttf',
 './img/icon-192.png','./img/icon-512.png','./img/d4iftar.jpg','./img/d4welcome.jpg','./img/d4quran.jpg'];
 self.addEventListener('install',function(e){ e.waitUntil(caches.open(C).then(function(c){return c.addAll(F).catch(function(){});}).then(function(){return self.skipWaiting();})); });
 self.addEventListener('activate',function(e){ e.waitUntil(caches.keys().then(function(k){ return Promise.all(k.filter(function(x){return x!==C;}).map(function(x){return caches.delete(x);})); }).then(function(){return self.clients.claim();})); });
