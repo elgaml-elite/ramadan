@@ -102,27 +102,45 @@
     wrap.style.width=Math.floor(w)+'px'; wrap.style.height=Math.floor(h)+'px';
     if(location.search.indexOf('dbg')>=0){ document.body.setAttribute('data-dbg', JSON.stringify({sbw:sb.width,sbh:sb.height,w:w,h:h,pageW:pageEl.getBoundingClientRect().width,lines:pageEl.querySelector('.mf-lines')?pageEl.querySelector('.mf-lines').clientHeight:0,fs:pageEl.style.getPropertyValue('--mffs'),cvw:cv?cv.width:0,cvh:cv?cv.height:0,ink:(st().mf&&st().mf.ink&&st().mf.ink[cur]||[]).length,hl:(st().mf&&st().mf.hl&&st().mf.hl[cur]||[]).length})); }
   }
+  function natW(ln){
+    var g=parseFloat(getComputedStyle(ln).columnGap||'0')||0;
+    var k=ln.children, w=0;
+    for(var i=0;i<k.length;i++) w+=k[i].getBoundingClientRect().width;
+    return w+g*Math.max(0,k.length-1);
+  }
   function fit(){
     if(!pageEl) return;
     sizePage();
     var box=pageEl.querySelector('.mf-lines'); if(!box) return;
-    var n=box.children.length||15;
+    var lns=[].slice.call(box.querySelectorAll('.mf-ln'));
+    var n=lns.length||15;
     var availW=box.clientWidth, availH=box.clientHeight;
-    /* 1) أكبر مقاس يخلي أطول سطر يدخل في العرض */
+    if(!availW||!availH) return;
+    /* 1) قياس عرض كل سطر عند مقاس مرجعي */
     var PROBE=20;
     pageEl.style.setProperty('--mffs', PROBE+'px');
-    var minR=1;
-    [].forEach.call(box.querySelectorAll('.mf-ln'),function(ln){
-      ln.style.width=availW+'px';
-      var nat=ln.scrollWidth;
-      if(nat>0) minR=Math.min(minR, availW/nat);
-    });
-    var fsW=PROBE*minR*0.985;
-    /* 2) وأكبر مقاس يخلي عدد السطور يدخل في الارتفاع */
-    var fsH=(availH/n)/1.62;
-    var fs=Math.max(8,Math.min(fsW,fsH));
+    lns.forEach(function(l){ l.style.transform='none'; });
+    var maxNat=0;
+    lns.forEach(function(l){ var w=natW(l); if(w>maxNat) maxNat=w; });
+    if(!maxNat) return;
+    /* 2) المقاس اللي يخلي أطول سطر يتشدّد بنسبة ٠٫٨٨ (خطوط مليانة زي المصحف) */
+    var TARGET=0.88;
+    var fsW=PROBE*(availW/maxNat)/TARGET;
+    var fsH=(availH/n)/1.55;
+    var fs=Math.max(9,Math.min(fsW,fsH));
     pageEl.style.setProperty('--mffs', fs.toFixed(2)+'px');
-    var lh=Math.max(1.35, Math.min(2.0, (availH/n)/fs));
+    /* 3) كل سطر يتشدّد/ينضغط عشان يملأ العرض من الحرف للحد */
+    lns.forEach(function(l){
+      l.style.transform='none';
+      var nat=natW(l);
+      if(!nat) return;
+      var sc=(availW-1.5)/nat;
+      if(sc>1) sc=1;
+      if(sc<0.62) sc=0.62;
+      l.style.transformOrigin='right center';
+      l.style.transform='scaleX('+sc.toFixed(4)+')';
+    });
+    var lh=Math.max(1.35, Math.min(2.2, (availH/n)/fs));
     pageEl.style.setProperty('--mflh', lh.toFixed(3));
     if(typeof paintInk==='function') setTimeout(paintInk,30);
   }
@@ -160,6 +178,7 @@
     var S=st(); if(S.mf) S.mf.page=p; if(window.SAVE) window.SAVE();
     var f=$('#mfPos'); if(f) f.textContent='صفحة '+A(p)+' من ٦٠٤';
     var bm=$('#mfBm'); if(bm){ var on=(st().mf&&st().mf.bm||[]).indexOf(p)>=0; bm.classList.toggle('on',on); }
+    var bgo=$('#mfBmGo'); if(bgo){ bgo.classList.toggle('has', !!(st().mf&&st().mf.bm&&st().mf.bm.length)); }
     pageEl.classList.toggle('hasbm', (st().mf&&st().mf.bm||[]).indexOf(p)>=0);
   }
 
@@ -275,6 +294,15 @@
       else if(a==='undo'){
         var S2=st(); if(S2.mf&&S2.mf.ink&&S2.mf.ink[cur]&&S2.mf.ink[cur].length){ S2.mf.ink[cur].pop(); if(window.SAVE) window.SAVE(); paintInk(); toastMini('اتشال آخر خط'); }
       }
+      else if(a==='gobm'){
+        var SB=st(), bms=(SB.mf&&SB.mf.bm)||[];
+        if(!bms.length){ toastMini('مفيش علامة حفظ لسه — دوس على أيقونة العلامة في الشريط العلوي في الصفحة اللي انت واقف عليها'); }
+        else {
+          var t=bms[bms.length-1];
+          if(t===cur){ toastMini('انت بالفعل على صفحة علامة الحفظ · '+A(t)); }
+          else { render(t); toastMini('رجعتك لعلامة الحفظ · صفحة '+A(t)); }
+        }
+      }
       else if(a==='idx'){ openIndex(); }
     });
   }
@@ -316,6 +344,17 @@
     });
   }
 
+  function fitSoon(){
+    fit();
+    setTimeout(fit,120); setTimeout(fit,400);
+    if(document.fonts){
+      try{ document.fonts.load('20px MushafQuran').then(function(){ fit(); },function(){}); }catch(e){}
+      if(document.fonts.ready&&document.fonts.ready.then) document.fonts.ready.then(function(){ fit(); });
+    }
+    window.addEventListener('resize',function(){ fit(); });
+    window.addEventListener('orientationchange',function(){ setTimeout(fit,300); });
+  }
+
   function open(p){
     if(!M) M=window.MUSHAF||null;
     if(!M){ toastMini('بيانات المصحف لسه بتحمّل'); return; }
@@ -324,8 +363,8 @@
     if(!stage) bind();
     setMode('read');
     render(page);
-    setTimeout(function(){ fit(); paintInk(); },60);
-    window.addEventListener('resize',function(){ if($('#mushaf').classList.contains('on')){ fit(); paintInk(); } });
+    fitSoon();
+    setTimeout(function(){ paintInk(); },80);
   }
   function close(){ $('#mushaf').classList.remove('on'); }
 
