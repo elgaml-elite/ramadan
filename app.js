@@ -68,7 +68,7 @@ function svg(p,w){ return '<svg width="'+(w||17)+'" height="'+(w||17)+'" viewBox
 var IC={"home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","book":"<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />","cal":"<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />","more":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","bm":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />","hl":"<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />","pen":"<path d=\"M13 21h8\" /> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","undo":"<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />","menu":"<path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" />","gear":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","chev":"<path d=\"m9 18 6-6-6-6\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","search":"<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />","drop":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />","spark":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />"};
 
 function topBar(title,sub,right){ var sm=(sub&&sub.length<=14)?(title+' · '+sub):title;
-  return '<div class="top"><button class="bel" data-go="settings">'+GIC('lantern',20,1)+'</button>'+
+  return '<div class="top"><button class="bel" data-go="settings" aria-label="الإعدادات">'+GIC('lantern',30,0)+'</button>'+
   '<div class="mid"><b>تَوبة</b><i class="gld">إسماعيل الجمل</i><i class="snm">'+sm+'</i></div>'+
   (right||'<span class="tsp"></span>')+'</div>'; }
 
@@ -184,7 +184,9 @@ window.UPD=function(txt){ try{ var o=JSON.parse(txt); window.__UPD=o; UPD=o;
   if(o.ok&&o.newer){ toast('في نسخة جديدة من التطبيق'); if(cur==='home') renderHome(); if(cur==='settings') renderSettings(); }
   else if(o.manual){ toast(o.ok? 'أنت على أحدث نسخة' : 'مش قادر أتحقق دلوقتي — اتأكد من النت'); } }catch(e){} };
 window.UPD_DL=function(txt){ try{ var o=JSON.parse(txt);
-  if(o.ok){ UPD_DONE=true; toast('النسخة اتنزّلت — دوس «تثبيت»'); } else { toast('التنزيل فشل'); }
+  if(o.ok){ UPD_DONE=true; toast('النسخة اتنزّلت — دوس «تثبيت»'); }
+  else if(o.error==='hash'){ toast('الملف اللي نزل مش مطابق — اتلغى، جرّب تاني'); }
+  else { toast('التنزيل فشل'); }
   if(cur==='home') renderHome(); if(cur==='settings') renderSettings(); }catch(e){} };
 function updateCard(){
   var u=window.__UPD; if(!u||!u.ok||!u.newer) return '';
@@ -237,7 +239,7 @@ function renderMore(){
   s+='<div class="sgrp">';
   rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+GIC(r[2],34)+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٦ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٧ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
@@ -422,7 +424,7 @@ function bind(){
     var qs=ev.target.closest('[data-surah]'); if(qs){ mfSurah(+qs.getAttribute('data-surah')); return; }
     var ub=ev.target.closest('[data-upd]');
     if(ub){ var a2=ub.getAttribute('data-upd');
-      if(a2==='go'&&window.__UPD&&window.AndroidBridge&&window.AndroidBridge.downloadUpdate){ toast('بننزّل النسخة…'); window.AndroidBridge.downloadUpdate(window.__UPD.url); }
+      if(a2==='go'&&window.__UPD&&window.AndroidBridge&&window.AndroidBridge.downloadUpdate){ toast('بننزّل النسخة…'); window.AndroidBridge.downloadUpdate(window.__UPD.url, window.__UPD.sha||''); }
       else if(a2==='install'&&window.AndroidBridge&&window.AndroidBridge.installUpdate){ window.AndroidBridge.installUpdate(); }
       return; }
     if(ev.target.closest('#updBtn')){ if(window.AndroidBridge&&window.AndroidBridge.checkUpdate) window.AndroidBridge.checkUpdate(); else toast('التحديث التلقائي في نسخة الأندرويد بس'); return; }
@@ -452,27 +454,12 @@ function fillNav(){
 }
 function boot(){ fillNav();
   fs=state.settings.fontScale||1; document.documentElement.style.setProperty('--fs',fs.toFixed(2));
-  var q=location.search||'', h=location.hash||'';
-  if(q.indexOf('noanim')>=0){ var st=document.createElement('style'); st.textContent='*{animation:none!important;transition:none!important}'; document.head.appendChild(st); }
   loadDataFile('mushaf.js',function(){ loadDataFile('quran.js',function(){
   loadMsgs(function(){ loadQuran(function(){ bind();
-    if(q.indexOf('skip')>=0){ $('#intro').classList.add('gone'); $('#app').classList.remove('hidden');
-      if(h.indexOf('#sin:')===0){ go('sins'); renderSin(h.slice(5)); go('sin'); }
-      else if(h.indexOf('#mf:')===0){ go('home'); var dem=h.indexOf('demo')>=0; setTimeout(function(){ if(!window.MF) return; window.MF.open(+h.slice(4).replace(/[^0-9]/g,'')); if(dem) setTimeout(function(){ window.MF.demo(); if(h.indexOf('flip')>=0) window.MF.flipDemo(); },150); },120); }
-      else { go((h||'#home').slice(1)); } }
-    else { intro(); }
+    intro();
     askNotifPerm(); scheduleNotif(); schedulePrayer();
     if(isNative()&&window.AndroidBridge.checkUpdate) setTimeout(function(){ try{ window.AndroidBridge.checkUpdate(); }catch(e){} },1500); }); });
   }); });
 }
-function auditRun(){
-  var out={};
-  var scr=['home','prayer','quran','habits','message','more','sins','settings'];
-  scr.forEach(function(n){ try{ go(n); var e=document.getElementById('scr-'+n); out[n]=(e?e.textContent:'').replace(/\s+/g,' ').trim(); }catch(err){ out[n]='ERR '+err.message; } });
-  try{ go('sins'); renderSin('khalawat'); go('sin'); var e2=document.getElementById('scr-sin'); out.sin=(e2?e2.textContent:'').replace(/\s+/g,' ').trim(); }catch(err){ out.sin='ERR '+err.message; }
-  try{ if(window.MF){ window.MF.open(2); var p=document.getElementById('mfPage'); out.mushaf=(p?p.textContent:'').replace(/\s+/g,' ').trim().slice(0,400); window.MF.close(); } }catch(err){ out.mushaf='ERR '+err.message; }
-  try{ out.intro=(document.getElementById('intro')||{textContent:''}).textContent.replace(/\s+/g,' ').trim(); }catch(err){}
-  document.body.setAttribute('data-audit', JSON.stringify(out));
-}
-document.addEventListener('DOMContentLoaded',function(){ boot(); if(location.search.indexOf('audit')>=0) setTimeout(auditRun,600); });
+document.addEventListener('DOMContentLoaded',function(){ boot(); });
 })();
