@@ -60,6 +60,7 @@ var SCREENS={home:renderHome,prayer:renderPrayer,qibla:renderQibla,quran:renderQ
 function go(name,opt){
   opt=opt||{};
   var s=$('#scr-'+name); if(!s) return;
+  if(!opt.noHist && name!==cur){ try{ history.pushState({scr:name},'', '#'+name); }catch(e){} }
   cur=name;
   document.querySelectorAll('.scr').forEach(function(el){ el.classList.remove('on','anim'); });
   s.classList.add('on');                       // ١) الشاشة تظهر فورًا
@@ -114,7 +115,6 @@ function renderHome(){
   var s='';
   s+=topBar('الرئيسية','');
   s+='<div class="greet"><div class="g1">السلام عليكم ورحمة الله</div><div class="g2">'+greet+'</div></div>';
-  s+='<button class="vbig" data-voice="1"><span class="vic">'+MIC_SVG(30)+'</span><span class="vt"><b>اتكلم معايا</b><span>اضغط واتكلم عادي: «افتح المصحف» · «مواعيد الصلاة» · «دعاء للميت»</span></span></button>';
   s+='<div class="ayc"><div class="gl"></div><div class="q">«'+a[0]+'»</div><div class="s">'+a[1]+'</div></div>';
   s+=updateCard();
   s+='<div class="lab">وصول سريع</div>';
@@ -861,6 +861,15 @@ document.addEventListener('visibilitychange',function(){ return;
   if(!isNative()||!window.AndroidBridge||!window.AndroidBridge.checkUpdate) return;
   var now=Date.now();
   if(!window.__lastUpdChk || now-window.__lastUpdChk > 1800000){ window.__lastUpdChk=now; try{ window.AndroidBridge.checkUpdate(); }catch(e){} }
+});
+/* زرار الرجوع في التليفون: بيرجع للشاشة اللي قبلها */
+window.addEventListener('popstate',function(e){
+  var st=e.state||{}; var target=st.scr||'home';
+  if(target!==cur) go(target,{noHist:true});
+});
+/* لما النت يرجع: نرجّع الموقع لوحدنا */
+window.addEventListener('online',function(){
+  try{ if(window.AndroidBridge&&window.AndroidBridge.pullRefresh) window.AndroidBridge.pullRefresh(); }catch(e){}
 });
 document.addEventListener('DOMContentLoaded',function(){ boot(); });
 })();
