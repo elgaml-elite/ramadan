@@ -231,6 +231,24 @@ nav .nv.on svg{color:var(--forest)}
 .mf-bm{position:absolute;top:0;left:8%;width:14px;height:26px;background:linear-gradient(180deg,#C6A15B,#A8823C);
   clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);z-index:4;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 
+/* ===== حركة هادية + احترام تقليل الحركة ===== */
+@media (prefers-reduced-motion: no-preference){
+  .scr.on > *{animation:scrRise .30s cubic-bezier(.2,.8,.2,1) both}
+  .scr.on > *:nth-child(2){animation-delay:.03s}
+  .scr.on > *:nth-child(3){animation-delay:.06s}
+  .scr.on > *:nth-child(4){animation-delay:.09s}
+  .scr.on > *:nth-child(5){animation-delay:.12s}
+  .scr.on > *:nth-child(n+6){animation-delay:.15s}
+  @keyframes scrRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+  .cta,.qc,.mfb,.nv,.srow{transition:transform .16s ease,background .2s ease,color .2s ease}
+  .cta:active,.qc:active,.mfb:active,.nv:active,.srow:active{transform:scale(.975)}
+  .mfi-row{transition:background .18s ease}
+  .mfi-row:active{background:rgba(198,161,91,.16)}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
 /* على الشاشات الكبيرة: التطبيق يفضل بعرض موبايل في النص بدل ما يتمدد */
 @media (min-width:520px){
   html,body{background:#EFE6D4}
