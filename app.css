@@ -23,6 +23,9 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .top .mid{text-align:center}
 .top .mid b{display:block;font-size:17px;color:var(--forest);font-weight:700}
 .top .mid i{display:block;font-size:11px;color:var(--gold2);font-style:normal;margin-top:2px}
+.top .mid i.gld{color:var(--gold);font-size:10.5px;margin-top:1px;letter-spacing:.15px}
+.top .mid i.snm{font-size:11px;color:#8B978C;margin-top:3px}
+.top .tsp{width:40px;height:40px;flex:none}
 .back{background:transparent;border:.6px solid rgba(198,161,91,.5);color:var(--forest);width:40px;height:40px;border-radius:50%;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
 /* greeting */
 .greet{padding:6px 18px 0}
@@ -189,8 +192,8 @@ nav .nv.on svg{color:var(--forest)}
 .mf-rail{position:absolute;top:22%;color:#9A8348;font-size:8px;writing-mode:vertical-rl;letter-spacing:.4px}
 .mf-rail.r1{right:1.6%}
 .mf-rail.r2{left:1.6%}
-.mf-lines{flex:1;display:flex;flex-direction:column;min-height:0}
-.mf-ln{flex:1 1 0;display:flex;align-items:center;justify-content:space-between;
+.mf-lines{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;justify-content:center}
+.mf-ln{flex:0 0 auto;height:calc(var(--mffs,14px) * 1.60);display:flex;align-items:center;justify-content:space-between;
   font-family:'AmiriQuran';font-size:var(--mffs,14px);line-height:1.15;white-space:nowrap;overflow:visible}
 .mf-ln .w{flex:0 0 auto;padding:0 .02em}
 .mf-ln .w.hl{background:rgba(198,161,91,.38);border-radius:2px;box-shadow:0 0 0 1px rgba(198,161,91,.35) inset}
@@ -287,7 +290,7 @@ nav .nv.on .gic{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18p
 .qbros{position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 50% 28%,#FFFDF7,#F4EBD8 70%,#EFE4CC);
   box-shadow:inset 0 0 0 1px #E6D9BC, inset 0 2px 10px rgba(255,255,255,.9), 0 12px 28px rgba(30,68,54,.16);
-  transition:transform .18s linear}
+  will-change:transform}
 .qbros:before{content:'';position:absolute;inset:18px;border-radius:50%;border:1px dashed #DCCDAC}
 .qbt{position:absolute;left:50%;top:50%;width:2px;margin-left:-1px;transform-origin:50% 0;border-radius:2px}
 .qbn{position:absolute;font:700 13px/1 Amiri,serif;color:#8A7A52}
