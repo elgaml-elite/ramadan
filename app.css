@@ -374,3 +374,18 @@ body.vlock{overflow:hidden}
 .dcard details{margin-top:10px;border-top:.6px dashed var(--line);padding-top:8px}
 .dcard summary{font-size:12.5px;color:var(--gold2);cursor:pointer}
 .dcard .di{font-size:13.5px;line-height:1.95;color:#5C6B60;margin-top:8px}
+/* ===== القصص الكاملة ===== */
+.txt.quran{font-family:'MushafQuran',serif}
+.mcard details{margin-top:10px;border-top:.6px dashed var(--line);padding-top:8px}
+.mcard summary{font-size:12.5px;color:var(--gold2);cursor:pointer}
+.mcard .di{font-size:13.5px;line-height:1.95;color:#5C6B60;margin-top:8px}
+.srow .st.stm{color:var(--gold2);margin-top:2px}
+/* ===== شرح بالعامية ===== */
+.amcard{margin:10px 18px 0;background:#F3F7EF;border:1px dashed rgba(198,161,91,.75);border-radius:16px;padding:12px 15px}
+.amlab{font-size:11.5px;color:var(--gold2);margin-bottom:6px;letter-spacing:.2px}
+.amtxt{font-size:15.5px;line-height:1.95;color:#3B4A40}
+
+.glcard{margin:8px 18px 0;background:#FCF8F0;border:1px solid rgba(198,161,91,.45);border-radius:14px;padding:10px 14px 11px}
+.gllab{font-size:11px;color:#9A7B35;margin-bottom:5px;letter-spacing:.2px}
+.glrow{font-size:13.5px;line-height:1.9;color:#4B4B43}
+.glrow b{color:#2E5D45;font-weight:600}
