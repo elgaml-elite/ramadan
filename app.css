@@ -178,6 +178,8 @@ nav .nv.on svg{color:var(--forest)}
   box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(198,161,91,.5);
   display:flex;flex-direction:column;padding:6.5% 7.5% 4.5%;box-sizing:border-box;
   color:#1F2A20;transition:transform .34s ease,opacity .34s ease;backface-visibility:hidden}
+.mf-hlcv{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;border-radius:3px}
+.mf-head,.mf-lines,.mf-foot{position:relative;z-index:1}
 .mf-frame{position:absolute;inset:2.4%;border:1.5px solid rgba(30,68,54,.55);border-radius:2px;pointer-events:none}
 .mf-frame:before{content:'';position:absolute;inset:3px;border:1px solid rgba(198,161,91,.65);border-radius:2px}
 .mf-head{position:relative;display:flex;align-items:center;gap:5px;padding-bottom:4px;border-bottom:1px solid rgba(198,161,91,.5);margin-bottom:5px}
