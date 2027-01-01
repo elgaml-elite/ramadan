@@ -1,6 +1,6 @@
 {
-  "name": "إسماعيل الجمل — رفيقك في رمضان",
-  "short_name": "إسماعيل الجمل",
+  "name": "تَوبة",
+  "short_name": "تَوبة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
@@ -10,7 +10,30 @@
   "background_color": "#FBF6EC",
   "theme_color": "#1E4436",
   "icons": [
-    {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
-  ]
+    {
+      "src": "img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "img/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "رفيقك في الطاعة: مواقيت الصلاة، المصحف كامل، أذكار ورسالة يومية."
 }
