@@ -1,4 +1,4 @@
-/* سكينة — تطبيق رمضان (أوفلاين بالكامل) */
+/* تَوبة — تطبيق إسلامي (أوفلاين بالكامل) */
 (function(){
 'use strict';
 var DEF={settings:{notifOn:true,notifTime:'11:00',preAdhan:true,fontScale:1,city:'القاهرة'},habits:{},lastRead:{s:1,a:1},streak:0,seen:{}};
@@ -78,7 +78,7 @@ function renderHome(){
   var done=habitsDone(), total=HABITS.length, pct=Math.round(done/total*100);
   var m=msgOf(dayNum());
   var s='';
-  s+=topBar('إسماعيل الجمل','الرئيسية');
+  s+=topBar('تَوبة','الرئيسية');
   s+='<div class="greet"><div class="g1">السلام عليكم ورحمة الله</div><div class="g2">'+greet+'</div></div>';
   s+='<div class="ayc"><div class="gl"></div><div class="q">«'+a[0]+'»</div><div class="s">'+a[1]+'</div></div>';
   s+=updateCard();
@@ -230,7 +230,7 @@ function renderMore(){
   s+='<div class="sgrp">';
   rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+svg(r[2])+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">إسماعيل الجمل · نسخة ١٫٣ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · نسخة ١٫٥ · إعداد إسماعيل الجمل · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
@@ -268,7 +268,7 @@ function renderSettings(){
   s+='<div class="note">النسخة الاحتياطية بتحفظ المرجعيات والهايلايت ورسم القلم في ملف على جهازك — تفضل معاك حتى لو مسحت التطبيق وثبّته تاني. مفيش أي حاجة بتطلع على سيرفر.</div>';
   s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.mail)+'جرّب إشعار دلوقتي</div><button class="back" id="testNotif" style="width:auto;padding:0 14px;height:34px;font-size:13px">جرّب</button></div></div>';
   s+='<div class="note" id="notifNote"></div>';
-  s+='<div class="note">إسماعيل الجمل · نسخة ١٫٣ · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
+  s+='<div class="note">تَوبة · نسخة ١٫٥ · إعداد إسماعيل الجمل · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
   $('#scr-settings').innerHTML=s;
   var note=$('#notifNote');
   if(isNative()) note.innerHTML='الإشعارات على أندرويد بتتظبط على الجهاز. لو قفلت إشعارات التطبيق من إعدادات الموبايل مش هتوصل.';
