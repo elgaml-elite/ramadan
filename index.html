@@ -47,7 +47,7 @@
   "image": "https://elgaml-elite.github.io/ramadan/img/icon-512.png"
 }
 </script>
-<link rel="stylesheet" href="app.css?v=19">
+<link rel="stylesheet" href="app.css?v=20">
 </head>
 <body>
 <noscript>
@@ -80,6 +80,7 @@
     <section id="scr-sin" class="scr"></section>
     <section id="scr-stories" class="scr"></section>
     <section id="scr-story" class="scr"></section>
+    <section id="scr-duas" class="scr"></section>
   </main>
   <nav id="nav">
     <button class="nv" data-go="home"><span class="nvi">mosque</span>الرئيسية</button>
@@ -88,6 +89,19 @@
     <button class="nv" data-go="habits"><span class="nvi">mat</span>العادات</button>
     <button class="nv" data-go="more"><span class="nvi">lantern</span>المزيد</button>
   </nav>
+</div>
+<button class="vmic" id="vFab" data-voice="1" aria-label="أوامر صوتية"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg><span>اتكلم</span></button>
+<div id="voiceSheet" class="vs">
+  <div class="vs-bg" data-vclose="1"></div>
+  <div class="vs-pan">
+    <div class="vs-top"><b>اتكلم معايا</b><button class="vs-x" data-vclose="1" aria-label="إغلاق">✕</button></div>
+    <button class="vs-mic" id="vsMic" data-vmic="1" aria-label="ابدأ الكلام"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+    <div class="vs-st" id="vsSt">اضغط على الميكروفون واتكلم عادي</div>
+    <div class="vs-heard" id="vsHeard"></div>
+    <div class="vs-ex" id="vsEx"></div>
+    <div class="vs-type"><input id="vsIn" type="text" placeholder="أو اكتب الأمر هنا" autocomplete="off"><button id="vsGo" data-vsend="1">روح</button></div>
+    <div class="vs-note" id="vsNote">التعرّف على الكلام محتاج إنترنت. لو مفيش نت، اكتب الأمر في الخانة اللي فوق — الزرار شغال عادي.</div>
+  </div>
 </div>
 <div id="reader" class="reader">
   <div class="rh">
@@ -129,12 +143,13 @@
 <script src="data/messages.js"></script>
 <script src="data/sins.js"></script>
 <script src="data/stories.js"></script>
+<script src="data/duas.js"></script>
 <script src="data/occasions.js"></script>
-<script src="js/prayer.js?v=19"></script>
-<script src="js/wmm.js?v=19"></script>
-<script src="js/mushaf.js?v=19"></script>
-<script src="js/glass.js?v=19"></script>
-<script src="version.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="js/prayer.js?v=20"></script>
+<script src="js/wmm.js?v=20"></script>
+<script src="js/mushaf.js?v=20"></script>
+<script src="js/glass.js?v=20"></script>
+<script src="version.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
