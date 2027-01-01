@@ -1,0 +1,256 @@
+/* سكينة — تطبيق رمضان (أوفلاين بالكامل) */
+(function(){
+'use strict';
+var DEF={settings:{notifOn:true,notifTime:'11:00',preAdhan:true,fontScale:1,city:'القاهرة'},habits:{},lastRead:{s:1,a:1},streak:0,seen:{}};
+var CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنصورة',31.0409,31.3785],['أسيوط',27.1809,31.1837],['أسوان',24.0889,32.8998],['طنطا',30.7885,31.0019],['الأقصر',25.6872,32.6396]];
+var AYAHS=[
+ ['شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ','سورة البقرة · آية ١٨٥'],
+ ['إِنَّ مَعَ الْعُسْرِ يُسْرًا','سورة الشرح · آية ٦'],
+ ['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','سورة البقرة · آية ١٨٦'],
+ ['وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ','سورة الكهف · آية ٢٤'],
+ ['إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','سورة البقرة · آية ١٥٣']
+];
+var PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+var HABITS=[['salah','الصلوات الخمس','فرض اليوم'],['wird','ورد القرآن','صفحة على الأقل'],['dhikr','أذكار الصباح والمساء',''],['sadaqah','صدقة اليوم','ولو كلمة طيبة']];
+var state=load(), msgs=null, quran=null, cur='home', fs=1;
+
+function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
+function $(s,r){return (r||document).querySelector(s);}
+function el(t,c,h){var e=document.createElement(t); if(c)e.className=c; if(h!=null)e.innerHTML=h; return e;}
+function load(){ try{ var s=JSON.parse(localStorage.getItem('sakina')||'{}'); var o={}; for(var k in DEF)o[k]=DEF[k];
+  for(var k2 in s)o[k2]=s[k2]; o.settings=Object.assign({},DEF.settings,s.settings||{});
+  o.habits=s.habits||{}; o.lastRead=s.lastRead||{s:1,a:1}; o.seen=s.seen||{}; return o; }catch(e){ return JSON.parse(JSON.stringify(DEF)); } }
+function save(){ try{ localStorage.setItem('sakina',JSON.stringify(state)); }catch(e){} }
+function dkey(d){ d=d||new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function dayNum(){ return Math.floor(Date.now()/86400000); }
+function hijri(d){ try{ var p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d||new Date());
+  var o={}; p.forEach(function(x){o[x.type]=x.value;}); return {day:+o.day,month:+o.month,year:+o.year}; }catch(e){ return null; } }
+function hijriText(){ var h=hijri(); if(!h) return ''; var M=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  return h.day+' '+M[h.month-1]+' '+h.year; }
+function ramadanDay(){ var h=hijri(); return (h&&h.month===9)?h.day:0; }
+function city(){ for(var i=0;i<CITIES.length;i++) if(CITIES[i][0]===state.settings.city) return CITIES[i]; return CITIES[0]; }
+function times(d){ var c=city(); d=d||new Date(); var tz=-new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTimezoneOffset()/60;
+  return PrayerCalc.compute(d,{lat:c[1],lng:c[2],tz:tz}); }
+function nowH(d){ d=d||new Date(); return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600; }
+function fmtH(h){ return PrayerCalc.fmt(h); }
+function nextPrayer(){ var t=times(), n=nowH(), list=[];
+  PRAYERS.forEach(function(p){ list.push({k:p[0],name:p[1],h:t[p[0]]}); });
+  for(var i=0;i<list.length;i++) if(list[i].h>n) return {p:list[i],today:true,left:list[i].h-n,t:t};
+  var tm=times(new Date(Date.now()+86400000)); return {p:{k:'fajr',name:'الفجر',h:tm.fajr},today:false,left:(24-n)+tm.fajr,t:tm}; }
+function hms(hours){ var s=Math.max(0,Math.round(hours*3600)); var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  return (h<10?'0':'')+h+':'+(m<10?'0':'')+m+':'+(ss<10?'0':'')+ss; }
+function toast(t){ var e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e._t); e._t=setTimeout(function(){e.classList.remove('on');},2600); }
+
+function go(name){ cur=name; document.querySelectorAll('.scr').forEach(function(s){ s.classList.remove('on'); });
+  var s=$('#scr-'+name); if(!s) return; s.classList.add('on'); $('#main').scrollTop=0;
+  document.querySelectorAll('nav .nv').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-go')===name); });
+  ({home:renderHome,prayer:renderPrayer,quran:renderQuran,habits:renderHabits,message:renderMessage,settings:renderSettings})[name](); }
+
+function svg(p,w){ return '<svg width="'+(w||17)+'" height="'+(w||17)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+var IC={pray:'<path d="M4 12h16"/><path d="M7 12V6h10v6"/><path d="M4 12a8 8 0 0016 0"/>',
+ book:'<path d="M4 4h7v16H4z"/><path d="M13 4h7v16h-7z"/>',
+ check:'<path d="M5 19V5h14v14z"/><path d="M8 12l2.5 2.5L16 9"/>',
+ clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.6"/>',
+ mail:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',
+ bell:'<path d="M6 16V10a6 6 0 1112 0v6l2 2H4z"/><path d="M10 20a2 2 0 004 0"/>',
+ cal:'<path d="M4 6h16v13H4z"/><path d="M8 3v4M16 3v4M4 11h16"/>',
+ star:'<path d="M12 3l2.5 6 6.5.6-5 4.3 1.6 6.4L12 17l-5.6 3.3L8 13.9 3 9.6 9.5 9z"/>',
+ info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".9" fill="currentColor"/>',
+ moon:'<path d="M15 4a8 8 0 100 16 9 9 0 110-16z"/>',
+ pin:'<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>'};
+
+function topBar(title,sub,right){ return '<div class="top"><button class="bel" data-go="settings">'+svg(IC.bell,19)+'</button>'+
+  '<div class="mid"><b>'+title+'</b><i>'+(sub||'')+'</i></div>'+
+  '<div class="av">إ</div></div>'; }
+
+function renderHome(){
+  var r=ramadanDay(), h=hijri();
+  var greet = r? ('يوم '+r+' من رمضان') : (h? hijriText() : 'رمضان كريم');
+  var a=AYAHS[dayNum()%AYAHS.length];
+  var t=times(), n=nowH();
+  var iftarLeft = t.maghrib>n ? (t.maghrib-n) : ((24-n)+t.maghrib);
+  var done=habitsDone(), total=HABITS.length, pct=Math.round(done/total*100);
+  var m=msgOf(dayNum());
+  var s='';
+  s+=topBar('إسماعيل الجمل','الرئيسية');
+  s+='<div class="greet"><div class="g1">السلام عليكم ورحمة الله</div><div class="g2">'+greet+'</div></div>';
+  s+='<div class="ayc"><div class="gl"></div><div class="q">«'+a[0]+'»</div><div class="s">'+a[1]+'</div></div>';
+  s+='<div class="lab">وصول سريع</div>';
+  s+='<div class="qa">'+
+     '<button class="qc" data-go="prayer"><span class="ic">'+svg(IC.clock)+'</span>الصلاة</button>'+
+     '<button class="qc" data-go="habits"><span class="ic">'+svg(IC.check)+'</span>العادات</button>'+
+     '<button class="qc" data-go="quran"><span class="ic">'+svg(IC.book)+'</span>المصحف</button>'+
+     '<button class="qc" data-go="message"><span class="ic">'+svg(IC.mail)+'</span>رسالة اليوم</button></div>';
+  s+='<div class="ifs"><img src="img/d4iftar.jpg" alt=""><div class="shade"></div><div class="t"><b>إفطار اليوم</b><span>'+fmtH(t.maghrib)+' · باقي '+hms(iftarLeft).slice(0,5)+'</span></div></div>';
+  s+='<div class="lab" style="padding-bottom:0">وِرد اليوم · '+done+' من '+total+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
+  s+='<button class="msgcard" data-go="message"><span class="mi">'+svg(IC.mail)+'</span><span class="mx"><b>رسالة اليوم</b><span>'+m.type+' · '+m.rawi+' رضي الله عنه</span></span><span class="mc">‹</span></button>';
+  $('#scr-home').innerHTML=s;
+}
+function renderPrayer(){
+  var nx=nextPrayer(), t=nx.t, s='';
+  s+=topBar('الصلاة',city()[0]);
+  s+='<div class="hero"><div class="city">'+svg(IC.pin,13)+' '+city()[0]+'</div><div class="ttl">باقي على '+(nx.p.name)+'</div>'+
+     '<div class="cd">'+hms(nx.left)+'</div><div class="sub">'+(nx.today?'النهاردة':'بكرة')+' · '+fmtH(nx.p.h)+'</div></div>';
+  s+='<div class="card">';
+  PRAYERS.forEach(function(p){ var cls = nx.today&&nx.p.k===p[0]?'on':(t[p[0]]<nowH()?'past':'');
+    s+='<div class="row '+cls+'"><div class="l">'+svg(IC.clock)+p[1]+'</div><b>'+fmtH(t[p[0]])+'</b></div>'; });
+  s+='<div class="row"><div class="l">'+svg(IC.moon)+'الإمساك</div><b>'+fmtH(t.imsak)+'</b></div>';
+  s+='<div class="row"><div class="l">'+svg(IC.moon)+'الإفطار</div><b>'+fmtH(t.maghrib)+'</b></div>';
+  s+='</div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.bell)+'تنبيه قبل الأذان ١٠ دقايق</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div></div>';
+  s+='<div class="note">المواقيت محسوبة على الجهاز (طريقة الهيئة المصرية العامة للمساحة): الفجر ١٩٫٥° والعشاء ١٧٫٥°، والإمساك ١٠ دقايق قبل الفجر.</div>';
+  $('#scr-prayer').innerHTML=s;
+}
+function habitsDone(){ var d=state.habits[dkey()]||{}; var n=0; HABITS.forEach(function(h){ if(d[h[0]]) n++; }); return n; }
+function renderHabits(){
+  var d=state.habits[dkey()]||{}, done=habitsDone(), total=HABITS.length;
+  var pct=done/total, C=2*Math.PI*46;
+  var s=topBar('العادات والستريك','يوم '+ (ramadanDay()||hijriText()));
+  s+='<div class="ring"><svg width="120" height="120" viewBox="0 0 110 110">'+
+     '<circle cx="55" cy="55" r="46" stroke="#EADFC8" stroke-width="8" fill="none"/>'+
+     '<circle cx="55" cy="55" r="46" stroke="#C6A15B" stroke-width="8" fill="none" stroke-linecap="round" '+
+     'stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 55 55)"/>'+
+     '<text x="55" y="52" text-anchor="middle" font-size="24" fill="#1E4436" font-family="Amiri,serif">'+done+'</text>'+
+     '<text x="55" y="70" text-anchor="middle" font-size="11" fill="#8B978C" font-family="Amiri,serif">من '+total+'</text></svg></div>';
+  s+='<div class="rows">';
+  HABITS.forEach(function(h){ var on=!!d[h[0]];
+    s+='<div class="hr '+(on?'done':'')+'" data-habit="'+h[0]+'"><div class="l"><span class="ic">'+svg(IC.check)+'</span><span>'+h[1]+(h[2]?'<div class="st">'+h[2]+'</div>':'')+'</span></div>'+
+       '<div class="chk">'+svg('<path d="M5 12l4 4 10-10"/>',16)+'</div></div>'; });
+  s+='</div>';
+  s+='<div class="note">الستريك: '+streakDays()+' يوم ورا بعض. كل ما تخلّص الأربعة في يوم، الستريك يزيد يوم.</div>';
+  $('#scr-habits').innerHTML=s;
+}
+function streakDays(){ var n=0; for(var i=0;i<400;i++){ var d=new Date(Date.now()-i*86400000); var k=dkey(d), v=state.habits[k]||{};
+  var c=0; HABITS.forEach(function(h){ if(v[h[0]]) c++; });
+  if(c>=HABITS.length) n++; else if(i>0) break; } return n; }
+function renderQuran(){
+  var s=topBar('المصحف','الرسم العثماني');
+  s+='<div class="lab">آخر موضع: '+surahName(state.lastRead.s)+' · آية '+state.lastRead.a+'</div>';
+  s+='<button class="cta ghost" id="continueBtn">كمّل من آخر موضع</button>';
+  s+='<div class="qlist" id="qlist"><div class="note">بتحميل المصحف…</div></div>';
+  $('#scr-quran').innerHTML=s;
+  loadQuran(function(){ var l=$('#qlist'); var h='';
+    quran.forEach(function(x){ h+='<div class="qs" data-surah="'+x.n+'"><div class="num">'+x.n+'</div><div class="nm">'+x.name+'</div><div class="meta">'+x.ayahs.length+' آية · '+x.type+'</div></div>'; });
+    l.innerHTML=h; });
+}
+function surahName(n){ if(!quran) return 'سورة '+n; for(var i=0;i<quran.length;i++) if(quran[i].n===n) return quran[i].name; return 'سورة '+n; }
+function loadQuran(cb){ if(quran) return cb(); if(window.QURAN){ quran=window.QURAN; return cb(); }
+  fetch('data/quran.json').then(function(r){return r.json();}).then(function(j){ quran=j; cb(); }).catch(function(){ $('#qlist').innerHTML='<div class="note">مش قادر أقرا المصحف.</div>'; }); }
+function loadMsgs(cb){ if(msgs) return cb(); if(window.MESSAGES){ msgs=window.MESSAGES; return cb(); }
+  fetch('data/messages.json').then(function(r){return r.json();}).then(function(j){ msgs=j.messages; cb(); }).catch(function(){ msgs=[]; cb(); }); }
+function msgOf(idx){ if(!msgs||!msgs.length) return {type:'رسالة اليوم',text:'…',rawi:'',book:'',number:''}; return msgs[((idx%msgs.length)+msgs.length)%msgs.length]; }
+function openSurah(n){
+  loadQuran(function(){ var x=null; quran.forEach(function(y){ if(y.n===n) x=y; }); if(!x) return;
+    $('#rdTitle').textContent=x.name;
+    var b='<div class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>';
+    x.ayahs.forEach(function(a,i){ b+='<div class="ayah">'+a+' <span class="an">'+(i+1)+'</span></div>'; });
+    $('#rdBody').innerHTML=b; $('#rdBody').scrollTop=0; $('#reader').classList.add('on');
+    state.lastRead={s:n,a:1}; save(); });
+}
+function renderMessage(){
+  loadMsgs(function(){
+    var idx=dayNum(), m=msgOf(idx);
+    var s=topBar('رسالة اليوم','يوم '+(ramadanDay()||hijriText()));
+    s+='<div class="mcard"><div class="kind">'+m.type+'</div><div class="txt">«'+m.text+'»</div>'+
+       '<div class="rawi">عن '+m.rawi+' رضي الله عنه</div><div class="src">رواه '+m.book.replace('صحيح ','')+' · '+ar(m.number)+'</div></div>';
+    s+='<button class="cta" id="tomorrowBtn">رسالة بكرة</button>';
+    s+='<div class="note">رسالة واحدة كل يوم في الساعة '+state.settings.notifTime+'، ومحتواها جوّا التطبيق.</div>';
+    s+='<div class="lab">الرسائل السابقة</div><div class="prev">';
+    for(var i=1;i<=7;i++){ var p=msgOf(idx-i); s+='<div class="pv"><b>'+ar(i)+'</b><span>'+p.type+' · '+p.rawi+'</span></div>'; }
+    s+='</div>';
+    $('#scr-message').innerHTML=s;
+  });
+}
+function renderSettings(){
+  var s=topBar('الإعدادات','كل حاجة على الجهاز');
+  s+='<div class="sgrp">'+
+    '<div class="srow"><div class="l">'+svg(IC.bell)+'إشعار رسالة اليوم</div><div class="sw'+(state.settings.notifOn?'':' off')+'" data-tgl="notifOn"></div></div>'+
+    '<div class="srow"><div class="l">'+svg(IC.clock)+'وقت الإشعار</div><input type="time" id="notifTime" value="'+state.settings.notifTime+'"></div>'+
+    '</div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.bell)+'تنبيه قبل الأذان</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div>'+
+    '<div class="srow"><div class="l">'+svg(IC.pin)+'المدينة</div><select id="citySel" style="font-family:inherit;font-size:15px;color:#A87F3C;background:transparent;border:none">'+
+    CITIES.map(function(c){return '<option'+(c[0]===state.settings.city?' selected':'')+'>'+c[0]+'</option>';}).join('')+'</select></div></div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.book)+'حجم خط المصحف</div><div class="v"><button class="back" id="fsMinus" style="width:32px;height:32px;display:inline-flex">−</button> <button class="back" id="fsPlus" style="width:32px;height:32px;display:inline-flex">+</button></div></div></div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.mail)+'جرّب إشعار دلوقتي</div><button class="back" id="testNotif" style="width:auto;padding:0 14px;height:34px;font-size:13px">جرّب</button></div></div>';
+  s+='<div class="note" id="notifNote"></div>';
+  s+='<div class="note">إسماعيل الجمل · نسخة ١٫٠ · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
+  $('#scr-settings').innerHTML=s;
+  var note=$('#notifNote');
+  if(isNative()) note.innerHTML='الإشعارات على أندرويد بتتظبط على الجهاز. لو قفلت إشعارات التطبيق من إعدادات الموبايل مش هتوصل.';
+  else if(isIOS()) note.innerHTML='على الآيفون: الإشعارات بتشتغل بس لو ضفت الموقع للشاشة الرئيسية (iOS 16.4+) وسمحت بالإشعارات، وممكن تتأخر أو متوصلش لو التطبيق مقفول. الأضمن إنك تفتح التطبيق وتقرا الرسالة من الكارت.';
+  else note.innerHTML='على المتصفح: الإشعار بيوصل والتطبيق مفتوح. لو قفلت التاب ممكن ميوصلش.';
+}
+function isNative(){ return !!window.AndroidBridge; }
+function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1); }
+function scheduleNotif(){
+  if(!msgs) return;
+  var m=msgOf(dayNum()), t=state.settings.notifTime.split(':'), h=+t[0], mi=+t[1];
+  var body=m.text.length>110? m.text.slice(0,110)+'…' : m.text;
+  body+='\nعن '+m.rawi+' رضي الله عنه · '+m.book+' '+m.number;
+  if(isNative()&&window.AndroidBridge.scheduleDaily){
+    window.AndroidBridge.scheduleDaily(h,mi,'رسالة اليوم · '+m.type,body);
+  }
+}
+function schedulePrayer(){
+  if(!isNative()||!window.AndroidBridge.schedulePrayers) return;
+  var list=[];
+  [0,1].forEach(function(k){ var t=times(new Date(Date.now()+k*86400000));
+    PRAYERS.forEach(function(p){ var hh=Math.floor(t[p[0]]), mm=Math.round((t[p[0]]-hh)*60); if(mm===60){mm=0;hh++;} list.push(hh+':'+mm+':'+p[1]); }); });
+  window.AndroidBridge.schedulePrayers(list.join('|'), state.settings.preAdhan?10:0);
+}
+function askNotifPerm(){
+  if(isNative()){ if(window.AndroidBridge.askNotif) window.AndroidBridge.askNotif(); return; }
+  if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+}
+function testNotif(){
+  var m=msgOf(dayNum());
+  if(isNative()&&window.AndroidBridge.notifyNow){ window.AndroidBridge.notifyNow('رسالة اليوم · '+m.type, m.text.slice(0,110)); toast('اتبعت'); return; }
+  if('Notification' in window){ if(Notification.permission==='granted'){ new Notification('رسالة اليوم · '+m.type,{body:m.text.slice(0,110)}); toast('اتبعت'); }
+    else Notification.requestPermission().then(function(p){ if(p==='granted') new Notification('رسالة اليوم · '+m.type,{body:m.text.slice(0,110)}); else toast('الإشعارات مقفولة من إعدادات المتصفح'); }); }
+  else toast('المتصفح ده مش بيدعم الإشعارات');
+}
+function intro(){
+  var e=$('#intro'); e.classList.add('show');
+  setTimeout(function(){ e.classList.add('step2'); }, 800);
+  var t=setTimeout(done,2600);
+  function done(){ clearTimeout(t); e.classList.add('gone'); $('#app').classList.remove('hidden'); go('home'); }
+  e.addEventListener('click',done);
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    clearTimeout(t); e.classList.add('step2'); setTimeout(done,600);
+  }
+}
+function bind(){
+  document.body.addEventListener('click',function(ev){
+    var t=ev.target.closest('[data-go]'); if(t){ go(t.getAttribute('data-go')); return; }
+    var sw=ev.target.closest('[data-tgl]'); if(sw){ var k=sw.getAttribute('data-tgl'); state.settings[k]=!state.settings[k]; save(); sw.classList.toggle('off',!state.settings[k]);
+      if(k==='notifOn'){ if(state.settings.notifOn){ askNotifPerm(); scheduleNotif(); } else if(isNative()&&window.AndroidBridge.cancelDaily) window.AndroidBridge.cancelDaily(); }
+      if(k==='preAdhan'){ schedulePrayer(); }
+      return; }
+    var hb=ev.target.closest('[data-habit]'); if(hb){ var k2=hb.getAttribute('data-habit'); var d=state.habits[dkey()]||{}; d[k2]=!d[k2]; state.habits[dkey()]=d; save(); renderHabits(); return; }
+    var qs=ev.target.closest('[data-surah]'); if(qs){ openSurah(+qs.getAttribute('data-surah')); return; }
+    if(ev.target.id==='continueBtn'){ openSurah(state.lastRead.s); return; }
+    if(ev.target.id==='tomorrowBtn'){ toast('رسالة بكرة في الساعة '+state.settings.notifTime); return; }
+    if(ev.target.id==='testNotif'){ testNotif(); return; }
+    if(ev.target.id==='rdClose'){ $('#reader').classList.remove('on'); return; }
+    if(ev.target.id==='rdPlus'||ev.target.id==='rdMinus'||ev.target.id==='fsPlus'||ev.target.id==='fsMinus'){
+      var up=(ev.target.id==='rdPlus'||ev.target.id==='fsPlus'); fs=Math.min(1.8,Math.max(.8,fs+(up?.1:-.1)));
+      document.documentElement.style.setProperty('--fs',fs.toFixed(2)); state.settings.fontScale=fs; save(); toast('حجم الخط '+Math.round(fs*100)+'%'); return; }
+    if(ev.target.closest('#notifTime')){ return; }
+  });
+  document.body.addEventListener('change',function(ev){
+    if(ev.target.id==='notifTime'){ state.settings.notifTime=ev.target.value||'11:00'; save(); askNotifPerm(); scheduleNotif(); toast('الإشعار بقى '+state.settings.notifTime); }
+    if(ev.target.id==='citySel'){ state.settings.city=ev.target.value; save(); renderSettings(); schedulePrayer(); toast('المدينة: '+ev.target.value); }
+  });
+  setInterval(function(){ if(cur==='prayer'||cur==='home'){ var h=$('#scr-'+cur+' .cd'); if(h){ var nx=nextPrayer(); h.textContent=hms(nx.left); } } },1000);
+}
+function boot(){
+  fs=state.settings.fontScale||1; document.documentElement.style.setProperty('--fs',fs.toFixed(2));
+  var q=location.search||'', h=location.hash||'';
+  if(q.indexOf('noanim')>=0){ var st=document.createElement('style'); st.textContent='*{animation:none!important;transition:none!important}'; document.head.appendChild(st); }
+  loadMsgs(function(){ loadQuran(function(){ bind();
+    if(q.indexOf('skip')>=0){ $('#intro').classList.add('gone'); $('#app').classList.remove('hidden'); go((h||'#home').slice(1)); }
+    else { intro(); }
+    askNotifPerm(); scheduleNotif(); schedulePrayer(); }); });
+}
+document.addEventListener('DOMContentLoaded',boot);
+})();
