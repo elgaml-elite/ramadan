@@ -96,15 +96,17 @@
     var sb=stage.getBoundingClientRect();
     var pw=sb.width-10, ph=sb.height-8;
     var w=Math.min(pw, ph*0.60), h=w/0.60;
+    if(pageEl && pageEl._needH && pageEl._needH<h) h=pageEl._needH;
     wrap.style.width=w+'px'; wrap.style.height=h+'px';
     if(location.search.indexOf('dbg')>=0){ document.body.setAttribute('data-dbg', JSON.stringify({sbw:sb.width,sbh:sb.height,w:w,h:h,pageW:pageEl.getBoundingClientRect().width,lines:pageEl.querySelector('.mf-lines')?pageEl.querySelector('.mf-lines').clientHeight:0,fs:pageEl.style.getPropertyValue('--mffs'),cvw:cv?cv.width:0,cvh:cv?cv.height:0,ink:(st().mf&&st().mf.ink&&st().mf.ink[cur]||[]).length,hl:(st().mf&&st().mf.hl&&st().mf.hl[cur]||[]).length})); }
   }
   function fit(){
     if(!pageEl) return;
+    wrap.style.height='';                       /* ارتفاع مؤقت لحساب المقاس */
     sizePage();
     var box=pageEl.querySelector('.mf-lines'); if(!box) return;
     var h=box.clientHeight, n=box.children.length||15;
-    var base=Math.max(9, (h/n)/1.88);
+    var base=Math.max(9, (h/n)/1.60);
     pageEl.style.setProperty('--mffs', base+'px');
     var lns=[].slice.call(box.querySelectorAll('.mf-ln:not(.mf-surah):not(.mf-bism)'));
     var minR=9;
@@ -115,6 +117,14 @@
     });
     var fs=base*Math.min(1,minR)*0.995;
     pageEl.style.setProperty('--mffs', fs.toFixed(2)+'px');
+    /* نقصّر الصفحة على قد النص عشان السطور تبقى قريبة من بعضها زي المصحف المطبوع */
+    var hd=pageEl.querySelector('.mf-head'), ft=pageEl.querySelector('.mf-foot');
+    var chrome=(hd?hd.offsetHeight:0)+(ft?ft.offsetHeight:0)+26;
+    var need=Math.round(n*fs*1.60 + chrome);
+    var maxH=wrap.clientHeight;
+    pageEl._needH = Math.round(need*1.16);
+    if(need>0 && pageEl._needH<maxH){ wrap.style.height=pageEl._needH+'px'; }
+    if(typeof paintInk==='function') setTimeout(paintInk,30);
   }
 
   function paintInk(){
