@@ -19,7 +19,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .top{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 18px 10px}
 .top .av,.top .bel{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .top .av{background:#EADFC8;color:var(--forest);border:.6px solid rgba(198,161,91,.7);font-size:17px}
-.top .bel{background:transparent;border:.6px solid rgba(198,161,91,.5);color:var(--forest)}
+.top .bel{background:transparent;border:0;padding:0}
 .top .mid{text-align:center}
 .top .mid b{display:block;font-size:17px;color:var(--forest);font-weight:700}
 .top .mid i{display:block;font-size:11px;color:var(--gold2);font-style:normal;margin-top:2px}
