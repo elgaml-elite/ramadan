@@ -1,7 +1,18 @@
-var C='tawba-v9';
-var F=['./','./index.html','./app.css','./app.js','./js/prayer.js','./js/glass.js','./js/mushaf.js','./data/sins.js','./data/occasions.js','./manifest.webmanifest',
-'./fonts/Amiri-Regular.ttf','./fonts/Amiri-Bold.ttf','./data/messages.js','./data/quran.js',
+var C='tawba-v114';
+var F=['./','./index.html','./app.css','./app.js','./manifest.webmanifest',
+'./js/prayer.js','./js/mushaf.js','./js/glass.js',
+'./data/messages.js','./data/quran.js','./data/sins.js','./data/stories.js','./data/occasions.js',
+'./fonts/Amiri-Regular.ttf','./fonts/Amiri-Bold.ttf',
 './img/icon-192.png','./img/icon-512.png','./img/d4iftar.jpg','./img/d4welcome.jpg','./img/d4quran.jpg'];
-self.addEventListener('install',function(e){ e.waitUntil(caches.open(C).then(function(c){return c.addAll(F);}).then(function(){return self.skipWaiting();})); });
+self.addEventListener('install',function(e){ e.waitUntil(caches.open(C).then(function(c){return c.addAll(F).catch(function(){});}).then(function(){return self.skipWaiting();})); });
 self.addEventListener('activate',function(e){ e.waitUntil(caches.keys().then(function(k){ return Promise.all(k.filter(function(x){return x!==C;}).map(function(x){return caches.delete(x);})); }).then(function(){return self.clients.claim();})); });
-self.addEventListener('fetch',function(e){ e.respondWith(caches.match(e.request).then(function(r){ return r||fetch(e.request); })); });
+self.addEventListener('fetch',function(e){
+  if(e.request.method!=='GET') return;
+  e.respondWith(caches.match(e.request).then(function(r){
+    var net=fetch(e.request).then(function(n){
+      if(n&&n.ok){ var cp=n.clone(); caches.open(C).then(function(c){c.put(e.request,cp);}); }
+      return n;
+    }).catch(function(){ return r; });
+    return r||net;
+  }));
+});
