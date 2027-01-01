@@ -4,11 +4,11 @@
 var DEF={settings:{notifOn:true,notifTime:'11:00',preAdhan:true,fontScale:1,city:'القاهرة'},habits:{},lastRead:{s:1,a:1},streak:0,seen:{}};
 var CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['المنصورة',31.0409,31.3785],['أسيوط',27.1809,31.1837],['أسوان',24.0889,32.8998],['طنطا',30.7885,31.0019],['الأقصر',25.6872,32.6396]];
 var AYAHS=[
- ['شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ هُدًى لِّلنَّاسِ','سورة البقرة · آية ١٨٥'],
- ['إِنَّ مَعَ الْعُسْرِ يُسْرًا','سورة الشرح · آية ٦'],
- ['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','سورة البقرة · آية ١٨٦'],
- ['وَاذْكُر رَّبَّكَ إِذَا نَسِيتَ','سورة الكهف · آية ٢٤'],
- ['إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','سورة البقرة · آية ١٥٣']
+ ['شَهْرُ رَمَضَانَ ٱلَّذِىٓ أُنزِلَ فِيهِ ٱلْقُرْءَانُ هُدًى لِّلنَّاس','سورة البقرة · آية ١٨٥'],
+ ['إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا','سورة الشرح · آية ٦'],
+ ['وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيب','سورة البقرة · آية ١٨٦'],
+ ['وَٱذْكُر رَّبَّكَ إِذَا نَسِيت','سورة الكهف · آية ٢٤'],
+ ['إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِين','سورة البقرة · آية ١٥٣']
 ];
 var PRAYERS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 var HABITS=[['salah','الصلوات الخمس','فرض اليوم'],['wird','ورد القرآن','صفحة على الأقل'],['dhikr','أذكار الصباح والمساء',''],['sadaqah','صدقة اليوم','ولو كلمة طيبة']];
@@ -58,11 +58,11 @@ function toast(t){ var e=$('#toast'); e.textContent=t; e.classList.add('on'); cl
 
 function go(name){ cur=name; document.querySelectorAll('.scr').forEach(function(s){ s.classList.remove('on'); });
   var s=$('#scr-'+name); if(!s) return; s.classList.add('on'); $('#main').scrollTop=0;
-  var tabMap={home:'home',prayer:'prayer',qibla:'prayer',quran:'quran',habits:'habits',message:'more',settings:'more',more:'more',sins:'more',sin:'more'};
+  var tabMap={home:'home',prayer:'prayer',qibla:'prayer',quran:'quran',habits:'habits',message:'more',settings:'more',more:'more',sins:'more',sin:'more',stories:'more',story:'more'};
   var active=tabMap[name]||name;
   document.querySelectorAll('nav .nv').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-go')===active); });
   if(name!=='qibla'){ if(window.NativeCompass&&window.NativeCompass.stop){try{window.NativeCompass.stop();}catch(e){}} clearInterval(window._qbPoll); window._qbPoll=null; }
-  ({home:renderHome,prayer:renderPrayer,qibla:renderQibla,quran:renderQuran,habits:renderHabits,message:renderMessage,settings:renderSettings,more:renderMore,sins:renderSins,sin:function(){}})[name](); }
+  ({home:renderHome,prayer:renderPrayer,qibla:renderQibla,quran:renderQuran,habits:renderHabits,message:renderMessage,settings:renderSettings,more:renderMore,sins:renderSins,sin:function(){},stories:renderStories,story:function(){}})[name](); }
 
 function svg(p,w){ return '<svg width="'+(w||17)+'" height="'+(w||17)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
 var IC={"home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","book":"<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />","cal":"<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />","more":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","bm":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />","hl":"<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />","pen":"<path d=\"M13 21h8\" /> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","undo":"<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />","menu":"<path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" />","gear":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","chev":"<path d=\"m9 18 6-6-6-6\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","search":"<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />","drop":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />","spark":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />"};
@@ -96,7 +96,7 @@ function renderHome(){
   else { var nx=nextPrayer(); s+='<div class="ifs np" style="background:linear-gradient(135deg,#123A2B,#1E5A44)"><div class="shade" style="background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.05))"></div><div class="t"><b>الصلاة الجاية · '+nx.p.name+'</b><span>'+fmtH(nx.p.h)+' · باقي '+ar(hms(nx.left).slice(0,5))+'</span></div></div>'; }
   s+='<div class="lab" style="padding-bottom:0">وِرد اليوم · '+done+' من '+total+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
   if(occ){ s+='<div class="msgcard" style="background:#F7EFE0"><span class="mi">'+GIC('lantern',40)+'</span><span class="mx"><b>'+occ.name+'</b><span>'+(occ.days===0?'النهاردة':('باقي '+ar(occ.days)+' يوم'))+'</span></span><span class="mc">‹</span></div>'; }
-  s+='<div class="msgcard" data-go="sins" style="background:#FBF3E4"><span class="mi">'+GIC('mosque',40)+'</span><span class="mx"><b>الابتعاد عن الذنب</b><span>خطوات عملية لخمس حاجات</span></span><span class="mc">‹</span></div>';
+  s+='<div class="msgcard" data-go="sins" style="background:#FBF3E4"><span class="mi">'+GIC('mosque',40)+'</span><span class="mx"><b>الابتعاد عن الذنب</b><span>خطوات عملية لسبع حاجات</span></span><span class="mc">‹</span></div>';
   s+='<button class="msgcard" data-go="message"><span class="mi">'+GIC('hand',40)+'</span><span class="mx"><b>رسالة اليوم</b><span>'+m.type+' · '+m.rawi+' رضي الله عنه</span></span><span class="mc">‹</span></button>';
   $('#scr-home').innerHTML=s;
 }
@@ -239,11 +239,11 @@ function renderMessage(){
 }
 function renderMore(){
   var s=topBar('المزيد','كل حاجة على الجهاز');
-  var rows=[['qibla','القبلة والاتجاهات','compass'],['message','رسالة اليوم','hand'],['sins','الابتعاد عن الذنب','mosque'],['settings','الإعدادات','lantern']];
+  var rows=[['qibla','القبلة والاتجاهات','compass'],['message','رسالة اليوم','hand'],['stories','قصص الأنبياء والصحابة','book'],['sins','الابتعاد عن الذنب','mosque'],['settings','الإعدادات','lantern']];
   s+='<div class="sgrp">';
   rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+GIC(r[2],34)+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٨ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫١٠ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
@@ -258,13 +258,59 @@ function renderSin(id){
   var x=null; (window.SINS||[]).forEach(function(y){ if(y.id===id) x=y; }); if(!x) return go('sins');
   var s='<div class="top"><button class="back" data-go="sins">›</button><div class="mid"><b>تَوبة</b><i class="gld">إسماعيل الجمل</i><i class="snm">'+x.title+'</i></div><span class="tsp"></span></div>';
   s+='<div class="mcard"><div class="txt" style="font-size:16px;line-height:1.9">'+x.intro+'</div></div>';
-  x.steps.forEach(function(st){ s+='<div class="mcard" style="padding:16px 18px"><div class="rawi" style="margin-top:0;border-top:none;padding-top:0;font-size:15px">'+st[0]+'</div><div class="txt" style="font-size:15.5px;line-height:1.85;margin-top:8px">'+st[1]+'</div></div>'; });
   s+='<div class="lab">من القرآن</div>';
   x.verses.forEach(function(v){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:16.5px;line-height:2">'+v[2]+'</div><div class="src">سورة '+v[0]+' · آية '+ar(v[1])+'</div></div>'; });
   s+='<div class="lab">من السنة</div>';
   x.hadiths.forEach(function(hd){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:16.5px;line-height:2">«'+hd[1]+'»</div><div class="rawi">عن '+hd[0]+' رضي الله عنه</div><div class="src">رواه '+hd[2].replace('سنن ','').replace('صحيح ','')+' · '+ar(hd[3])+' · '+hd[4]+'</div></div>'; });
+  if(x.scene){
+    s+='<div class="lab">'+x.scene.title+'</div>';
+    s+='<div class="mcard" style="padding:16px 18px"><div class="rawi" style="margin-top:0;border-top:none;padding-top:0;font-size:15px">'+x.scene.who+'</div><div class="txt" style="font-size:15.5px;line-height:1.95;margin-top:8px">'+x.scene.text+'</div><div class="txt" style="font-size:16px;line-height:2;margin-top:10px;color:#1E4436">«'+x.scene.quote+'»</div><div class="src">'+x.scene.src+'</div></div>';
+  }
+  if(x.qalb){
+    s+='<div class="lab">'+x.qalb.title+'</div>';
+    s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:15.5px;line-height:1.95">'+x.qalb.intro+'</div></div>';
+    x.qalb.points.forEach(function(pt){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:15.5px;line-height:1.9">'+pt+'</div></div>'; });
+  }
+  if(x.harm){
+    s+='<div class="lab">'+x.harm.title+'</div>';
+    x.harm.points.forEach(function(pt){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:15.5px;line-height:1.9">'+pt[0]+'</div><div class="src" style="text-align:left;direction:ltr">'+pt[1]+'</div></div>'; });
+    s+='<div class="note">'+x.harm.note+'</div>';
+  }
+  s+='<div class="lab">خطوات عملية</div>';
+  x.steps.forEach(function(st){ s+='<div class="mcard" style="padding:16px 18px"><div class="rawi" style="margin-top:0;border-top:none;padding-top:0;font-size:15px">'+st[0]+'</div><div class="txt" style="font-size:15.5px;line-height:1.85;margin-top:8px">'+st[1]+'</div></div>'; });
   s+='<div class="note">الخطوات دي اقتراحات عملية، مش فتوى. لو محتاج حكم شرعي في حالة معينة اسأل أهل العلم.</div>';
   $('#scr-sin').innerHTML=s;
+}
+function renderStories(){
+  var s=topBar('قصص','الأنبياء والصحابة');
+  s+='<div class="note" style="text-align:right;margin:6px 18px 0">قصص من القرآن والأحاديث الصحيحة، بنص المرجع مش من الذاكرة.</div>';
+  ['نبي','صحابي'].forEach(function(kind){
+    s+='<div class="lab">'+(kind==='نبي'?'الأنبياء':'الصحابة')+'</div><div class="sgrp">';
+    (window.STORIES||[]).forEach(function(x){
+      if(x.kind!==kind) return;
+      s+='<div class="srow" data-story="'+x.id+'"><div class="l">'+GIC(kind==='نبي'?'lantern':'mosque',34)+'<span>'+x.name+'<div class="st">'+x.sub+'</div></span></div><div class="v">‹</div></div>';
+    });
+    s+='</div>';
+  });
+  $('#scr-stories').innerHTML=s;
+}
+function renderStory(id){
+  var x=null; (window.STORIES||[]).forEach(function(y){ if(y.id===id) x=y; }); if(!x) return go('stories');
+  var s='<div class="top"><button class="back" data-go="stories">›</button><div class="mid"><b>تَوبة</b><i class="gld">إسماعيل الجمل</i><i class="snm">'+x.name+'</i></div><span class="tsp"></span></div>';
+  s+='<div class="mcard"><div class="txt" style="font-size:16px;line-height:1.95">'+x.summary+'</div></div>';
+  (x.sections||[]).forEach(function(sec){
+    s+='<div class="mcard" style="padding:16px 18px"><div class="rawi" style="margin-top:0;border-top:none;padding-top:0;font-size:15px">'+sec[0]+'</div><div class="txt" style="font-size:15.5px;line-height:1.9;margin-top:8px">'+sec[1]+'</div></div>';
+  });
+  if((x.verses||[]).length){
+    s+='<div class="lab">من القرآن</div>';
+    x.verses.forEach(function(v){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:16.5px;line-height:2">'+v[2]+'</div><div class="src">سورة '+v[0]+' · آية '+v[1]+'</div></div>'; });
+  }
+  if((x.narrations||[]).length){
+    s+='<div class="lab">من السنة</div>';
+    x.narrations.forEach(function(hd){ s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:16px;line-height:2">«'+hd[1]+'»</div><div class="rawi">عن '+hd[0]+' رضي الله عنه</div><div class="src">رواه '+hd[2].replace('صحيح ','').replace('سنن ','')+' · '+ar(hd[3])+' · '+hd[4]+'</div></div>'; });
+  }
+  s+='<div class="note">القصص دي ملخّص لنص القرآن والأحاديث المذكورة، مش رواية من الخيال. للمزيد ارجع للمصادر.</div>';
+  $('#scr-story').innerHTML=s;
 }
 function renderSettings(){
   var s=topBar('الإعدادات','كل حاجة على الجهاز');
@@ -418,6 +464,7 @@ function renderQibla(){
 
 function bind(){
   document.body.addEventListener('click',function(ev){
+    var st=ev.target.closest('[data-story]'); if(st){ renderStory(st.getAttribute('data-story')); go('story'); return; }
     var t=ev.target.closest('[data-go]'); if(t){ go(t.getAttribute('data-go')); return; }
     var sw=ev.target.closest('[data-tgl]'); if(sw){ var k=sw.getAttribute('data-tgl'); state.settings[k]=!state.settings[k]; save(); sw.classList.toggle('off',!state.settings[k]);
       if(k==='notifOn'){ if(state.settings.notifOn){ askNotifPerm(); scheduleNotif(); } else if(isNative()&&window.AndroidBridge.cancelDaily) window.AndroidBridge.cancelDaily(); }
