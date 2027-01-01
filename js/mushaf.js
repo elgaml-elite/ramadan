@@ -12,6 +12,8 @@
 
   function buildIndex(){
     if(idx) return idx;
+    if(!M) M=window.MUSHAF||null;            // البيانات بتوصل بعد تحميل الملف، فبنقراها هنا
+    if(!M) return {surahPage:{},juzPage:{},first:{}};
     var surahPage={}, juzPage={}, first={};
     for(var p=1;p<=604;p++){
       var ls=M[p]; if(!ls) continue;
