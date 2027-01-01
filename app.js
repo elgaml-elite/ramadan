@@ -180,11 +180,22 @@ window.MF_IMPORT=function(txt){ try{ var o=JSON.parse(txt); if(!o||(!o.mf&&!o.ha
   toast('اترجعت النسخة: '+(state.mf&&state.mf.bm?state.mf.bm.length:0)+' مرجعية'); }
   catch(e){ toast('الملف مش نسخة صالحة'); } };
 var UPD=null, UPD_DONE=false;
-window.UPD=function(txt){ try{ var o=JSON.parse(txt); window.__UPD=o; UPD=o;
-  if(o.ok&&o.newer){ toast('في نسخة جديدة من التطبيق'); if(cur==='home') renderHome(); if(cur==='settings') renderSettings(); }
+window.UPD=function(txt){ try{ var o=JSON.parse(txt); window.__UPD=o; UPD=o; window.__lastUpdChk=Date.now();
+  if(o.ok&&o.newer){
+    toast('في نسخة جديدة — بننزّلها لوحدها');
+    if(cur==='home') renderHome(); if(cur==='settings') renderSettings();
+    /* تنزيل تلقائي من غير ما المستخدم يدور على زرار */
+    if(!window.__UPD_AUTO && o.url && isNative() && window.AndroidBridge && window.AndroidBridge.downloadUpdate){
+      window.__UPD_AUTO=1;
+      try{ window.AndroidBridge.downloadUpdate(o.url, o.sha||''); }catch(e){}
+    }
+  }
   else if(o.manual){ toast(o.ok? 'أنت على أحدث نسخة' : 'مش قادر أتحقق دلوقتي — اتأكد من النت'); } }catch(e){} };
 window.UPD_DL=function(txt){ try{ var o=JSON.parse(txt);
-  if(o.ok){ UPD_DONE=true; toast('النسخة اتنزّلت — دوس «تثبيت»'); }
+  if(o.ok){ UPD_DONE=true; toast('النسخة اتنزّلت — بنفتح شاشة التثبيت');
+    if(isNative() && window.AndroidBridge && window.AndroidBridge.installUpdate){
+      setTimeout(function(){ try{ window.AndroidBridge.installUpdate(); }catch(e){} }, 900);
+    } }
   else if(o.error==='hash'){ toast('الملف اللي نزل مش مطابق — اتلغى، جرّب تاني'); }
   else { toast('التنزيل فشل'); }
   if(cur==='home') renderHome(); if(cur==='settings') renderSettings(); }catch(e){} };
@@ -200,16 +211,26 @@ function updateCard(){
 function mfSurah(n){ var I=window.MF&&window.MF.index?window.MF.index():null; var p=(I&&I.surahPage[n])||1; if(window.MF) window.MF.open(p); }
 function surahName(n){ if(!quran) return 'سورة '+n; for(var i=0;i<quran.length;i++) if(quran[i].n===n) return quran[i].name; return 'سورة '+n; }
 function loadQuran(cb){ if(quran) return cb(); if(window.QURAN){ quran=window.QURAN; return cb(); }
-  fetch('data/quran.json').then(function(r){return r.json();}).then(function(j){ quran=j; cb(); }).catch(function(){ $('#qlist').innerHTML='<div class="note">مش قادر أقرا المصحف.</div>'; }); }
-function loadDataFile(name,cb){
+  fetch('data/quran.json'+(/^https?:/.test(location.protocol||'')?('?t='+Date.now()):'')).then(function(r){return r.json();}).then(function(j){ quran=j; cb(); }).catch(function(){ $('#qlist').innerHTML='<div class="note">مش قادر أقرا المصحف.</div>'; }); }
+function assetData(name,cb){
   if(window.AndroidBridge&&window.AndroidBridge.asset){
-    try{ var t=window.AndroidBridge.asset('data/'+name); if(t&&t.length>100){ (0,eval)(t); cb(); return; } }catch(e){}
+    try{ var t=window.AndroidBridge.asset('data/'+name); if(t&&t.length>100){ (0,eval)(t); cb(); return true; } }catch(e){}
   }
-  var sc=document.createElement('script'); sc.src='data/'+name; sc.onload=function(){cb();}; sc.onerror=function(){cb();};
+  return false;
+}
+/* على الموقع اللايف: المحتوى بييجي من الشبكة الأول (عشان أي نشر يظهر من أول فتحة)،
+   والأصول المضمونة جوه الـAPK بتبقى fallback للأوفلاين */
+function loadDataFile(name,cb){
+  var live=/^https?:/.test(location.protocol||'');
+  if(!live){ if(assetData(name,cb)) return; }
+  var sc=document.createElement('script');
+  sc.src='data/'+name+(live?('?t='+Date.now()):'');
+  sc.onload=function(){cb();};
+  sc.onerror=function(){ if(assetData(name,cb)) return; cb(); };
   document.head.appendChild(sc);
 }
 function loadMsgs(cb){ if(msgs) return cb(); if(window.MESSAGES){ msgs=window.MESSAGES; return cb(); }
-  fetch('data/messages.json').then(function(r){return r.json();}).then(function(j){ msgs=j.messages; cb(); }).catch(function(){ msgs=[]; cb(); }); }
+  fetch('data/messages.json'+(/^https?:/.test(location.protocol||'')?('?t='+Date.now()):'')).then(function(r){return r.json();}).then(function(j){ msgs=j.messages; cb(); }).catch(function(){ msgs=[]; cb(); }); }
 function msgOf(idx){ if(!msgs||!msgs.length) return {type:'رسالة اليوم',text:'…',rawi:'',book:'',number:''}; return msgs[((idx%msgs.length)+msgs.length)%msgs.length]; }
 function openSurah(n){
   loadQuran(function(){ var x=null; quran.forEach(function(y){ if(y.n===n) x=y; }); if(!x) return;
@@ -509,8 +530,14 @@ function boot(){ fillNav();
   loadMsgs(function(){ loadQuran(function(){ bind();
     intro();
     askNotifPerm(); scheduleNotif(); schedulePrayer();
-    if(isNative()&&window.AndroidBridge.checkUpdate) setTimeout(function(){ try{ window.AndroidBridge.checkUpdate(); }catch(e){} },1500); }); });
+    if(isNative()&&window.AndroidBridge.checkUpdate) setTimeout(function(){ try{ window.__lastUpdChk=Date.now(); window.AndroidBridge.checkUpdate(); }catch(e){} },1500); }); });
   }); });
 }
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible') return;
+  if(!isNative()||!window.AndroidBridge||!window.AndroidBridge.checkUpdate) return;
+  var now=Date.now();
+  if(!window.__lastUpdChk || now-window.__lastUpdChk > 1800000){ window.__lastUpdChk=now; try{ window.AndroidBridge.checkUpdate(); }catch(e){} }
+});
 document.addEventListener('DOMContentLoaded',function(){ boot(); });
 })();
