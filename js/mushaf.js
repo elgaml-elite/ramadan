@@ -345,5 +345,5 @@
     pageEl.parentNode.appendChild(ghost);
     pageEl.classList.add('mf-in-next'); pageEl.style.animationDelay='-.16s'; pageEl.style.animationPlayState='paused';
   }
-  window.MF={ demo:demo, flipDemo:flipDemo, open:open, close:close, page:function(){return cur;}, turn:turn, meta:meta, index:buildIndex, redraw:function(){ fit(); paintInk(); applyHL(); } };
+  window.MF={ open:open, close:close, page:function(){return cur;}, turn:turn, meta:meta, index:buildIndex, redraw:function(){ fit(); paintInk(); applyHL(); } };
 })();
