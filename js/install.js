@@ -1,6 +1,11 @@
 /* توبة — التثبيت الذكي (عربي/إنجليزي): بانر آيفون بسهم متحرك، زرار أندرويد بـbeforeinstallprompt،
    ورسالة للمتصفحات اللي جوّه التطبيقات (واتساب/انستجرام/فيسبوك/تليجرام). بيشتغل على الموقع بس. */
 (function(){
+  var CFG = window.TW_INSTALL_CFG || {};
+  var ICON = CFG.icon || 'img/icon-96.png';
+  var PAGE = CFG.page || 'install.html';
+  var NAME_AR = CFG.nameAr || 'تَوبة';
+  var NAME_EN = CFG.nameEn || 'Tawba';
   var ua = navigator.userAgent || '';
   if (window.AndroidBridge) return;                 /* جوّه الـAPK مفيش داعي */
   if (!/^https?:/.test(location.protocol || '')) return;
@@ -32,7 +37,7 @@
       otherTitle:'التثبيت حسب نوع الموبايل',
       otherIos:'آيفون: من سفاري، زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».',
       otherAndroid:'أندرويد: من كروم، النقط التلاتة ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
-      toggle:'English', safariShare:'زرار المشاركة في سفاري'
+      toggle:'English', safariShare:'زرار المشاركة في سفاري', ctaOpen:'ثبّت'
     },
     en: {
       dir:'ltr', lang:'en',
@@ -60,7 +65,7 @@
       otherTitle:'How to install on your phone',
       otherIos:'iPhone: in Safari, tap Share, then “Add to Home Screen”.',
       otherAndroid:'Android: in Chrome, tap the three dots, then “Install app” or “Add to Home screen”.',
-      toggle:'عربي', safariShare:'Share button in Safari'
+      toggle:'عربي', safariShare:'Share button in Safari', ctaOpen:'Install'
     }
   };
   var LKEY = 'tw_lang';
@@ -71,7 +76,10 @@
     for (var i = 0; i < list.length; i++) { if (/^ar/i.test(String(list[i] || ''))) return 'ar'; }
     return 'en';
   }
-  function T(k){ return I18N[lang()][k]; }
+  function T(k){
+    var s = I18N[lang()][k] || '';
+    return s.split('تَوبة').join(NAME_AR).split('Tawba').join(NAME_EN);
+  }
 
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Telegram|Line\/|TikTok|Snapchat|Pinterest|MicroMessenger/i.test(ua);
@@ -107,7 +115,15 @@
   + '@keyframes twDown{0%,100%{transform:translateY(-4px);opacity:.5}50%{transform:translateY(5px);opacity:1}}'
   + '.twb .cta2{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;background:#1E4436;color:#F3E7C9;font:700 16px Amiri,system-ui;padding:13px}'
   + '.twb .apk{display:block;text-align:center;margin-top:8px;font-size:12px;color:#7E6E4C}'
-  + '.twb .apk a{color:#1E4436;font-weight:700}';
+  + '.twb .apk a{color:#1E4436;font-weight:700}'
+  + '.twc{position:fixed;inset-inline:12px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:99997;display:flex;align-items:center;gap:9px;'
+  + 'background:#1E4436;color:#F3E7C9;border-radius:16px;padding:9px 12px;box-shadow:0 10px 26px rgba(20,50,40,.32);'
+  + 'font-family:Amiri,system-ui,sans-serif;transform:translateY(160%);transition:transform .4s cubic-bezier(.16,1,.3,1)}'
+  + '.twc.on{transform:translateY(0)}'
+  + '.twc img{width:30px;height:30px;border-radius:8px}'
+  + '.twc .tt{flex:1;font-size:13.5px;line-height:1.3}'
+  + '.twc .go2{border:0;background:#C6A15B;color:#1E4436;font:700 13px Amiri,system-ui;padding:8px 14px;border-radius:999px}'
+  + '.twc .x3{border:0;background:transparent;color:#F3E7C9;opacity:.75;font:600 14px system-ui;padding:2px 4px}';
 
   function seen(){ try{ return localStorage.getItem('tw_install_seen_v1') === '1'; }catch(e){ return false; } }
   function mark(){ try{ localStorage.setItem('tw_install_seen_v1','1'); }catch(e){} }
@@ -119,7 +135,7 @@
     if (openSheet) { openSheet.remove(); openSheet = null; }
     var d = document.createElement('div'); d.className='twb'; d.setAttribute('role','dialog');
     d.setAttribute('dir', I18N[lang()].dir); d.setAttribute('lang', I18N[lang()].lang);
-    d.innerHTML = html; document.body.appendChild(d); openSheet = d;
+    d.innerHTML = html.split('img/icon-96.png').join(ICON); document.body.appendChild(d); openSheet = d;
     requestAnimationFrame(function(){ d.classList.add('on'); });
     function shut(){ d.classList.remove('on'); mark(); setTimeout(function(){ d.remove(); if (openSheet===d) openSheet=null; }, 400); }
     var x = q('.x', d); if (x) x.addEventListener('click', shut);
@@ -162,6 +178,29 @@
     if (g) g.addEventListener('click', function(){
       if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ mark(); if (d.parentNode) d.remove(); }); }
       else { location.href = 'tawba-v1.31.apk'; }
+    });
+  }
+
+
+  /* ===== شريط صغير تحت في الرئيسية (بيفتح صفحة التثبيت لو دوس) ===== */
+  function compactBar(){
+    if (seen()) return;
+    var t = I18N[lang()];
+    if (!q('style[data-tw]')) { var st=document.createElement('style'); st.setAttribute('data-tw','1'); st.textContent=CSS; document.head.appendChild(st); }
+    var d = document.createElement('div');
+    d.className = 'twc'; d.setAttribute('dir', t.dir); d.setAttribute('lang', t.lang);
+    d.innerHTML = '<img src="img/icon-96.png" alt=""><span class="tt">'+t.bannerTitle+'</span>'
+      + '<button class="go2">'+(isAndroid ? t.install : t.ctaOpen)+'</button>'
+      + '<button class="x3" aria-label="'+t.close+'">✕</button>';
+    d.innerHTML = d.innerHTML.split('img/icon-96.png').join(ICON);
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){ d.classList.add('on'); });
+    var shut = function(){ d.classList.remove('on'); mark(); setTimeout(function(){ d.remove(); }, 400); };
+    q('.x3', d).addEventListener('click', shut);
+    q('.go2', d).addEventListener('click', function(){
+      if (isAndroid && deferred) { deferred.prompt(); deferred.userChoice.then(function(){ shut(); }); return; }
+      if (isAndroid) { location.href = 'tawba-v1.31.apk'; return; }
+      location.href = PAGE;
     });
   }
 
@@ -216,10 +255,9 @@
     var lb = document.getElementById('twLangBtn');
     if (lb) lb.addEventListener('click', function(){ setLang(lang() === 'ar' ? 'en' : 'ar'); });
     if (document.getElementById('twInstallPage')) {
+      /* صفحة التثبيت نفسها: الصفحة كاملة، مفيش بانر فوقها */
       if (inApp) setTimeout(inAppBanner, 800);
-      else if (isSafari || isIOS) setTimeout(iosBanner, 1200);
-      else if (isAndroid) setTimeout(androidBanner, 1200);
-    } else setTimeout(run, 900);
+    } else setTimeout(compactBar, 1200);
   }
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(boot, 60);
   else document.addEventListener('DOMContentLoaded', function(){ setTimeout(boot, 60); });
