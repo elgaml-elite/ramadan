@@ -189,8 +189,8 @@
     if (!q('style[data-tw]')) { var st=document.createElement('style'); st.setAttribute('data-tw','1'); st.textContent=CSS; document.head.appendChild(st); }
     var d = document.createElement('div');
     d.className = 'twc'; d.setAttribute('dir', t.dir); d.setAttribute('lang', t.lang);
-    d.innerHTML = '<img src="img/icon-96.png" alt=""><span class="tt">'+t.bannerTitle+'</span>'
-      + '<button class="go2">'+(isAndroid ? t.install : t.ctaOpen)+'</button>'
+    d.innerHTML = '<img src="img/icon-96.png" alt=""><span class="tt">'+T('bannerTitle')+'</span>'
+      + '<button class="go2">'+(isAndroid ? T('install') : T('ctaOpen'))+'</button>'
       + '<button class="x3" aria-label="'+t.close+'">✕</button>';
     d.innerHTML = d.innerHTML.split('img/icon-96.png').join(ICON);
     document.body.appendChild(d);
