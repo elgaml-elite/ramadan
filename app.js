@@ -327,7 +327,7 @@ function renderSettings(){
   s+='<div class="note">النسخة الاحتياطية بتحفظ المرجعيات والهايلايت ورسم القلم في ملف على جهازك — تفضل معاك حتى لو مسحت التطبيق وثبّته تاني. مفيش أي حاجة بتطلع على سيرفر.</div>';
   s+='<div class="sgrp"><div class="srow"><div class="l">'+GIC('hand',20,1)+'جرّب إشعار دلوقتي</div><button class="back" id="testNotif" style="width:auto;padding:0 14px;height:34px;font-size:13px">جرّب</button></div></div>';
   s+='<div class="note" id="notifNote"></div>';
-  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٥ · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة '+(window.APP_VERSION?ar(window.APP_VERSION.replace('.','٫')):'—')+' · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
   $('#scr-settings').innerHTML=s;
   var note=$('#notifNote');
   if(isNative()) note.innerHTML='الإشعارات على أندرويد بتتظبط على الجهاز. لو قفلت إشعارات التطبيق من إعدادات الموبايل مش هتوصل.';
