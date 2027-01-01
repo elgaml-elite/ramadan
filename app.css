@@ -192,16 +192,17 @@ nav .nv.on svg{color:var(--forest)}
 .mf-rail{position:absolute;top:22%;color:#9A8348;font-size:8px;writing-mode:vertical-rl;letter-spacing:.4px}
 .mf-rail.r1{right:1.6%}
 .mf-rail.r2{left:1.6%}
-.mf-lines{flex:0 0 auto;display:flex;flex-direction:column;min-height:0;justify-content:center}
-.mf-ln{flex:0 0 auto;height:calc(var(--mffs,14px) * 1.60);display:flex;align-items:center;justify-content:space-between;
-  font-family:'AmiriQuran';font-size:var(--mffs,14px);line-height:1.15;white-space:nowrap;overflow:visible}
-.mf-ln .w{flex:0 0 auto;padding:0 .02em}
+.mf-lines{flex:1;display:flex;flex-direction:column;min-height:0;justify-content:space-between;overflow:hidden}
+.mf-ln{display:block;white-space:nowrap;text-align:justify;text-align-last:justify;text-justify:inter-word;
+  font-family:'AmiriQuran';font-size:var(--mffs,14px);line-height:var(--mflh,1.6);overflow:visible;
+  height:calc(var(--mffs,14px) * var(--mflh,1.6))}
+.mf-ln .w{display:inline;padding:0}
 .mf-ln .w.hl{background:rgba(198,161,91,.38);border-radius:2px;box-shadow:0 0 0 1px rgba(198,161,91,.35) inset}
 .mf-ln .ay{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;text-align:center;
   border:1px solid rgba(30,68,54,.55);border-radius:50%;font-size:.58em;color:#1E4436;
   background:radial-gradient(circle,rgba(198,161,91,.28),rgba(198,161,91,.06));vertical-align:middle;margin:0 .14em;font-family:'AmiriQuran'}
-.mf-ln.mf-bism{justify-content:center;font-size:calc(var(--mffs,14px)*1.02)}
-.mf-ln.mf-surah{justify-content:center}
+.mf-ln.mf-bism{text-align:center;text-align-last:center;font-size:calc(var(--mffs,14px)*1.02)}
+.mf-ln.mf-surah{text-align:center;text-align-last:center}
 .mf-ln.mf-surah .band{flex:0 0 auto;border:1px solid #C6A15B;background:linear-gradient(180deg,rgba(30,68,54,.07),rgba(198,161,91,.12));
   color:#1E4436;padding:1px 14px;font-size:calc(var(--mffs,14px)*.92);border-radius:2px}
 .mf-foot{display:flex;align-items:center;justify-content:center;gap:6px;padding-top:3px;border-top:1px solid rgba(198,161,91,.45);
@@ -252,37 +253,36 @@ nav .nv.on svg{color:var(--forest)}
   *{animation:none!important;transition:none!important}
 }
 
-/* ================= أيقونات زجاجية ================= */
+/* ================= أيقونات سيراميك أخضر ================= */
 .gic{display:inline-flex;align-items:center;justify-content:center;width:var(--sz);height:var(--sz);
   border-radius:calc(var(--sz)*.32);flex:0 0 auto;position:relative;
-  background:
-    radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%),
-    linear-gradient(150deg, rgba(139,123,255,.78) 0%, rgba(96,60,226,.86) 48%, rgba(40,16,110,.92) 100%);
-  border:1px solid rgba(255,255,255,.30);
-  backdrop-filter:blur(8px);
+  background:linear-gradient(160deg,#2F6249 0%,#1E4436 55%,#123027 100%);
+  border:1px solid rgba(198,161,91,.42);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.5),
-    inset 0 -10px 18px rgba(20,6,70,.55),
-    0 6px 16px rgba(64,30,170,.30),
-    0 0 0 3px rgba(108,72,235,.10);
+    inset 0 2px 2px rgba(255,255,255,.16),
+    inset 0 -3px 6px rgba(0,0,0,.45),
+    0 6px 14px rgba(18,48,39,.34),
+    0 0 0 1px rgba(255,255,255,.04);
   overflow:hidden}
 .gic:after{content:'';position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);pointer-events:none}
+  background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,0) 46%);pointer-events:none}
 .gic svg{width:calc(var(--sz)*.74);height:calc(var(--sz)*.74);position:relative;z-index:1;
-  filter:drop-shadow(0 1px 1px rgba(20,6,70,.55))}
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.gic svg *{stroke:#F3E7C9}
 .gic.flat{background:none;border:none;box-shadow:none;border-radius:0;overflow:visible}
 .gic.flat:after{display:none}
-.gic.flat svg{width:100%;height:100%;stroke:#8B7BFF}
+.gic.flat svg{width:100%;height:100%}
+.gic.flat svg *{stroke:#1E4436}
 .gic.lg{--sz:52px}
 .gic.sm{--sz:34px}
 
-/* nav: شرائح زجاجية صغيرة */
+/* nav: شرائح صغيرة */
 nav .nv .gic{margin:0 auto 4px;display:flex}
 nav .nv .gic{--sz:26px !important;border-radius:9px}
 nav .nv{font-size:10.5px;line-height:1.2}
-nav .nv.on .gic{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(20,6,70,.5),0 4px 14px rgba(64,30,170,.45),0 0 0 3px rgba(108,72,235,.18)}
+nav .nv.on .gic{box-shadow:inset 0 2px 2px rgba(255,255,255,.22),inset 0 -3px 7px rgba(0,0,0,.5),0 5px 14px rgba(18,48,39,.42),0 0 0 2px rgba(198,161,91,.45)}
 /* كروت: أيقونة أوضح */
-.msgcard .mi .gic,.qc .ic .gic{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 20px rgba(20,6,70,.5),0 8px 18px rgba(64,30,170,.28)}
+.msgcard .mi .gic,.qc .ic .gic{box-shadow:inset 0 2px 2px rgba(255,255,255,.18),inset 0 -3px 8px rgba(0,0,0,.5),0 7px 16px rgba(18,48,39,.35),0 0 0 1px rgba(198,161,91,.35)}
 .gic svg{stroke-width:1.55}
 
 /* ================= القبلة ================= */
