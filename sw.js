@@ -1,4 +1,4 @@
-var C='tawba-v116';
+var C='tawba-v117';
 var F=['./','./index.html','./app.css','./app.js','./manifest.webmanifest',
 './js/prayer.js','./js/mushaf.js','./js/glass.js',
 './data/messages.js','./data/quran.js','./data/sins.js','./data/stories.js','./data/occasions.js',
