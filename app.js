@@ -123,7 +123,7 @@ function renderPrayer(){
   s+='<div class="note">المواقيت محسوبة على الجهاز (طريقة الهيئة المصرية العامة للمساحة): الفجر ١٩٫٥° والعشاء ١٧٫٥°'+(ramadanDay()?'، والإمساك ١٠ دقايق قبل الفجر':'')+'.</div>';
   $('#scr-prayer').innerHTML=s;
 }
-function qiblaDeg(){ var c=city(), la=c[1]*Math.PI/180, lo=c[2]*Math.PI/180, L=21.4225*Math.PI/180, O=39.8262*Math.PI/180;
+function qiblaDeg(){ var c=posNow(), la=c[0]*Math.PI/180, lo=c[1]*Math.PI/180, L=21.4225*Math.PI/180, O=39.8262*Math.PI/180;
   var d=Math.atan2(Math.sin(O-lo), Math.cos(la)*Math.tan(L)-Math.sin(la)*Math.cos(O-lo));
   return (d*180/Math.PI+360)%360; }
 function qiblaText(){ var q=qiblaDeg(); var dirs=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
@@ -397,12 +397,27 @@ function intro(){
 
 /* ================= القبلة والاتجاهات ================= */
 var MAKKAH=[21.4225,39.8262];
+/* ===== الموقع: GPS لو متاح، وإلا المدينة المختارة ===== */
+var GPS=null, GPS_ERR='', GEO_ASKED=false;
+function posNow(){ if(GPS) return [GPS.lat,GPS.lon]; var c=city(); return [c[1],c[2]]; }
+function posLabel(){ return GPS? 'موقعك الحالي (GPS)' : 'المدينة: '+city()[0]; }
+function yearDecimal(){ var d=new Date(); return d.getFullYear()+(d.getMonth()+d.getDate()/30)/12; }
+function declNow(){ try{ var p=posNow(); return window.WMM? window.WMM.declination(p[0],p[1],0,yearDecimal()) : 0; }catch(e){ return 0; } }
+function askGeo(cb){
+  if(!navigator.geolocation){ GPS_ERR='مفيش GPS في الجهاز'; if(cb) cb(); return; }
+  GEO_ASKED=true;
+  navigator.geolocation.getCurrentPosition(function(p){
+    GPS={lat:p.coords.latitude, lon:p.coords.longitude, acc:Math.round(p.coords.accuracy||0), ts:Date.now()};
+    GPS_ERR=''; if(cb) cb();
+  }, function(e){ GPS_ERR=(e&&e.code===1)?'مرفوض من الإعدادات':(e&&e.code===3)?'خد وقت أطول من اللازم':'مش قادر أحدد موقعك'; if(cb) cb(); },
+  {enableHighAccuracy:true, timeout:9000, maximumAge:60000});
+}
 var QIB_KABA='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E7C87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 20 7v10l-8 4.4L4 17V7z"/><path d="M4 9.4 12 13l8-3.6"/><path d="M12 13v8.4"/><path d="M4.4 10.2h15.2" stroke-width="2.4" opacity=".85"/></svg>';
 function haversineKm(a,b){ var R=6371, dLat=(b[0]-a[0])*Math.PI/180, dLon=(b[1]-a[1])*Math.PI/180,
   la1=a[0]*Math.PI/180, la2=b[0]*Math.PI/180;
   var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
   return 2*R*Math.asin(Math.min(1,Math.sqrt(h))); }
-function distMakkah(){ var c=city(); return Math.round(haversineKm([c[1],c[2]],MAKKAH)); }
+function distMakkah(){ var p=posNow(); return Math.round(haversineKm([p[0],p[1]],MAKKAH)); }
 function dirWord(deg){ var d=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
   return d[Math.round((((deg%360)+360)%360)/45)%8]; }
 function qbRose(){
@@ -414,6 +429,13 @@ function qbRose(){
 }
 var hdg=null, hdgSmooth=null, hdgListen=false, hdgNoSensor=false, qbTick=null, qbPainted=null;
 function angDelta(a,b){ return ((a-b+540)%360)-180; }
+/* الشمال الحقيقي = قراءة البوصلة (مغناطيسي) + الانحراف المغناطيسي + زاوية الشاشة */
+function trueHdgNow(){
+  if(hdgSmooth===null) return null;
+  var sa=0;
+  try{ sa=(screen.orientation&&screen.orientation.angle)||window.orientation||0; }catch(e){}
+  return ((hdgSmooth + declNow() + sa)%360+360)%360;
+}
 function feedHeading(h){
   if(h==null||isNaN(h)) return;
   h=((h%360)+360)%360;
@@ -447,7 +469,7 @@ function pollHeading(){
 function paintHeading(){
   if(cur!=='qibla') return;
   var q=qiblaDeg(), dial=$('#qbDial'); if(!dial) return;
-  var use=(hdgSmooth===null?0:hdgSmooth);
+  var th=trueHdgNow(); var use=(th===null?0:th);
   var key=Math.round(use*2)+'|'+Math.round(q*2)+'|'+(hdgNoSensor?1:0);
   if(key===qbPainted) return;
   qbPainted=key;
@@ -464,29 +486,33 @@ function paintHeading(){
     else if(turn<=5){ hint.textContent='قصادك — انت في اتجاه الكعبة'; }
     else { hint.textContent='لف الموبايل '+side+' '+ar(Math.round(turn))+'° لحد ما الكعبة تيجي قصاد السهم'; }
   }
-  if(head) head.textContent = hdg===null ? '—' : ar(Math.round(hdgSmooth))+'°';
+  if(head) head.textContent = (th===null) ? '—' : ar(Math.round(th))+'°';
 }
 function renderQibla(){
-  var c=city(), q=qiblaDeg(), d=distMakkah(), s='';
-  s+=topBar('القبلة','اتجاه الكعبة من '+c[0]);
+  var q=qiblaDeg(), d=distMakkah(), s='';
+  s+=topBar('القبلة','اتجاه الكعبة من '+posLabel());
   s+='<div class="qbwrap"><div class="qbros" id="qbDial">'+qbRose()+
      '<div class="qbka" id="qbKa" style="transform:rotate('+q+'deg)"><div class="qbki">'+QIB_KABA+'</div></div>'+
      '</div><div class="qbptr"></div></div>';
   s+='<div class="qbnow"><b id="qbRel">'+ar(Math.round(q))+'°</b><span id="qbHint">بنجهّز البوصلة…</span></div>';
   s+='<div class="card">'+
-     '<div class="row"><div class="l">'+GIC('compass',20,1)+'قبلة '+c[0]+'</div><b>'+ar(Math.round(q))+'° · '+dirWord(q)+'</b></div>'+
+     '<div class="row"><div class="l">'+GIC('compass',20,1)+'قبلة '+posLabel()+'</div><b>'+ar(Math.round(q))+'° · '+dirWord(q)+'</b></div>'+
      '<div class="row"><div class="l">'+GIC('pin',20,1)+'المسافة للكعبة</div><b>'+ar(d)+' كم</b></div>'+
-     '<div class="row"><div class="l">'+GIC('lantern',20,1)+'بوصلة الجهاز</div><b id="qbHead">—</b></div>'+
+     '<div class="row"><div class="l">'+GIC('lantern',20,1)+'بوصلة الجهاز (شمال حقيقي)</div><b id="qbHead">—</b></div>'+
+     '<div class="row" data-geo="1"><div class="l">'+GIC('pin',20,1)+(GPS?'تحديث موقعي (GPS)':'استخدم موقعي الحالي (GPS)')+'<div class="st">'+(GPS?('دقة ±'+ar(GPS.acc)+' م'):(GPS_ERR||'أدق من المدينة المختارة'))+'</div></div><b>تحديد ›</b></div>'+
      '</div>';
-  s+='<div class="note">القبلة محسوبة من إحداثيات '+c[0]+' بالحساب الجيوديسي للكعبة (٢١٫٤٢٢٥، ٣٩٫٨٢٦٢). البوصلة المغناطيسية بتفرق عن الشمال الحقيقي بحوالي ٤–٥ درجات في مصر، فخلّي الموبايل بعيد عن المعادن وحرّكه على شكل ٨ لو الرقم مش ثابت.</div>';
+  s+='<div class="note">القبلة بالحساب الجيوديسي للكعبة (٢١٫٤٢٢٥، ٣٩٫٨٢٦٢) من '+(GPS?'موقعك الحالي':'إحداثيات '+city()[0])+'. البوصلة بتقرا الشمال المغناطيسي، والتطبيق بيصحّحه للشمال الحقيقي بنموذج WMM-2025 (الفرق عندك دلوقتي '+ar(Math.abs(declNow()).toFixed(1))+'° '+(declNow()>=0?'شرق':'غرب')+'). خلّي الموبايل بعيد عن المعادن وحرّكه على شكل ٨ لو الرقم مش ثابت.</div>';
   $('#scr-qibla').innerHTML=s;
+  qbPainted=null;
   startHeading(); paintHeading();
+  if(!GPS && !GEO_ASKED) askGeo(function(){ if(cur==='qibla') renderQibla(); });
 }
 
 function bind(){
   document.body.addEventListener('click',function(ev){
     var st=ev.target.closest('[data-story]'); if(st){ renderStory(st.getAttribute('data-story')); go('story'); return; }
     var t=ev.target.closest('[data-go]'); if(t){ go(t.getAttribute('data-go')); return; }
+    var gg=ev.target.closest('[data-geo]'); if(gg){ toast('بندوّر على موقعك…'); askGeo(function(){ if(cur==='qibla') renderQibla(); else toast(GPS?'اتحدد موقعك':'مش قادر أحدد موقعك'); }); return; }
     var sw=ev.target.closest('[data-tgl]'); if(sw){ var k=sw.getAttribute('data-tgl'); state.settings[k]=!state.settings[k]; save(); sw.classList.toggle('off',!state.settings[k]);
       if(k==='notifOn'){ if(state.settings.notifOn){ askNotifPerm(); scheduleNotif(); } else if(isNative()&&window.AndroidBridge.cancelDaily) window.AndroidBridge.cancelDaily(); }
       if(k==='preAdhan'){ schedulePrayer(); }
