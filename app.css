@@ -320,3 +320,57 @@ nav .nv.on .gic{box-shadow:inset 0 2px 2px rgba(255,255,255,.22),inset 0 -3px 7p
   nav{width:100%;max-width:480px;left:50%;right:auto;transform:translateX(-50%)}
   .toast{max-width:420px}
 }
+
+/* ===== الأوامر الصوتية ===== */
+.vmic{position:fixed;left:14px;bottom:calc(94px + env(safe-area-inset-bottom));z-index:31;
+ display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#1E5A44,#123A2B);color:#F4E7C8;
+ border:.8px solid rgba(198,161,91,.75);border-radius:34px;padding:0 18px 0 14px;height:58px;font-family:inherit;
+ font-size:18px;font-weight:700;box-shadow:0 10px 24px rgba(18,48,39,.32)}
+.vmic svg{color:var(--gold)}
+.vmic:active{transform:scale(.97)}
+@media(min-width:481px){ .vmic{left:calc(50% - 226px)} }
+.vbig{display:flex;align-items:center;gap:14px;width:calc(100% - 36px);margin:14px 18px 0;
+ background:linear-gradient(135deg,#1E5A44,#123A2B);color:#F4E7C8;border:.8px solid rgba(198,161,91,.7);
+ border-radius:20px;padding:15px 16px;font-family:inherit;text-align:right;box-shadow:0 8px 22px rgba(18,48,39,.24)}
+.vbig .vic{width:52px;height:52px;border-radius:50%;background:rgba(198,161,91,.18);border:.8px solid rgba(198,161,91,.6);
+ display:flex;align-items:center;justify-content:center;flex:none;color:#F4E7C8}
+.vbig .vt{flex:1}
+.vbig .vt b{display:block;font-size:21px;line-height:1.2}
+.vbig .vt span{display:block;font-size:12.5px;color:#D9C79E;margin-top:5px;line-height:1.55}
+.vs{position:fixed;inset:0;z-index:90;display:none}
+.vs.on{display:block}
+.vs-bg{position:absolute;inset:0;background:rgba(15,30,24,.55)}
+.vs-pan{position:absolute;left:0;right:0;bottom:0;background:var(--cream);border-radius:26px 26px 0 0;
+ padding:16px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25);animation:vsUp .24s ease}
+@keyframes vsUp{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+.vs-top{display:flex;align-items:center;justify-content:space-between}
+.vs-top b{font-size:19px;color:var(--forest)}
+.vs-x{background:none;border:0;font-size:19px;color:var(--muted);font-family:inherit;padding:6px}
+.vs-mic{display:flex;align-items:center;justify-content:center;margin:12px auto 8px;width:104px;height:104px;border-radius:50%;
+ border:0;background:linear-gradient(135deg,#1E5A44,#123A2B);color:#F4E7C8}
+.vs-mic svg{color:#F4E7C8}
+.vs-mic.rec{animation:vsPulse 1.3s ease-out infinite}
+@keyframes vsPulse{0%{box-shadow:0 0 0 0 rgba(30,90,68,.42)}100%{box-shadow:0 0 0 26px rgba(30,90,68,0)}}
+.vs-st{text-align:center;font-size:18px;color:var(--forest);min-height:26px;line-height:1.4}
+.vs-heard{text-align:center;font-size:14.5px;color:var(--gold2);margin-top:6px;min-height:21px;line-height:1.6}
+.vs-ex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 2px}
+.vs-ex button{background:#FFFDF7;border:.8px solid rgba(198,161,91,.55);border-radius:20px;padding:7px 13px;font-family:inherit;font-size:13.5px;color:var(--forest)}
+.vs-type{display:flex;gap:8px;margin-top:12px}
+.vs-type input{flex:1;min-width:0;height:52px;border-radius:14px;border:.8px solid rgba(198,161,91,.5);background:#FFFDF7;padding:0 14px;font-family:inherit;font-size:17px;color:var(--ink)}
+.vs-type button{height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--forest);color:#F4E7C8;font-family:inherit;font-size:17px;font-weight:700}
+.vs-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px;text-align:center}
+body.vlock{overflow:hidden}
+/* ===== الأدعية ===== */
+.dgrp{display:flex;gap:8px;padding:2px 18px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dgrp::-webkit-scrollbar{display:none}
+.dchip{flex:none;padding:9px 15px;border-radius:20px;border:.8px solid rgba(198,161,91,.5);background:#FFFDF7;
+ font-family:inherit;font-size:14px;color:var(--forest)}
+.dchip.on{background:var(--forest);color:#F4E7C8;border-color:var(--forest)}
+.dcard{margin:12px 18px 0;background:var(--card);border:.8px solid var(--line);border-radius:18px;padding:15px 16px 13px}
+.dcard .dt{font-size:11.5px;color:var(--gold2);margin-bottom:7px}
+.dcard .dm{font-family:'MushafQuran',serif;font-size:21px;line-height:2.15;color:var(--ink)}
+.dcard .dr{font-size:13px;color:var(--muted);margin-top:10px}
+.dcard .ds{font-size:12.5px;color:var(--forest);margin-top:3px}
+.dcard details{margin-top:10px;border-top:.6px dashed var(--line);padding-top:8px}
+.dcard summary{font-size:12.5px;color:var(--gold2);cursor:pointer}
+.dcard .di{font-size:13.5px;line-height:1.95;color:#5C6B60;margin-top:8px}
