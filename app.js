@@ -303,21 +303,64 @@ function renderSin(id){
   s+='<div class="note">الخطوات دي اقتراحات عملية، مش فتوى. لو محتاج حكم شرعي في حالة معينة اسأل أهل العلم.</div>';
   $('#scr-sin').innerHTML=s;
 }
+function aw(n){ return n===1?'آية':(n===2?'آيتان':(n<=10?'آيات':'آية')); }
+function hw(n){ return n===1?'حديث':(n===2?'حديثان':(n<=10?'أحاديث':'حديثًا')); }
 function renderStories(){
   var s=topBar('قصص','الأنبياء والصحابة');
-  s+='<div class="note" style="text-align:right;margin:6px 18px 0">قصص من القرآن والأحاديث الصحيحة، بنص المرجع مش من الذاكرة.</div>';
+  s+='<div class="note" style="text-align:right;margin:6px 18px 0">قصص من القرآن والأحاديث الصحيحة، بنص المرجع مش من الذاكرة. كل قصة كاملة بفصولها، وتحت كل فصل شرح بالعامية.</div>';
   ['نبي','صحابي'].forEach(function(kind){
     s+='<div class="lab">'+(kind==='نبي'?'الأنبياء':'الصحابة')+'</div><div class="sgrp">';
     (window.STORIES||[]).forEach(function(x){
       if(x.kind!==kind) return;
-      s+='<div class="srow" data-story="'+x.id+'"><div class="l">'+GIC(kind==='نبي'?'lantern':'mosque',34)+'<span>'+x.name+'<div class="st">'+x.sub+'</div></span></div><div class="v">‹</div></div>';
+      var meta = x.full ? (ar(x.wc)+' كلمة — '+ar(x.verses.length)+' '+aw(x.verses.length)+' — '+ar(x.hadiths.length)+' '+hw(x.hadiths.length)) : 'مختصر — بيتوسّع';
+      s+='<div class="srow" data-story="'+x.id+'"><div class="l">'+GIC(kind==='نبي'?'lantern':'mosque',34)+'<span>'+x.name+'<div class="st">'+x.sub+'</div><div class="st stm">'+meta+'</div></span></div>'+'<div class="v">‹</div></div>';
     });
     s+='</div>';
   });
   $('#scr-stories').innerHTML=s;
 }
+function amCard(lines){
+  var h='<div class="amcard"><div class="amlab">بالعامية</div>';
+  (lines||[]).forEach(function(l){ h+='<div class="amtxt">'+l+'</div>'; });
+  return h+'</div>';
+}
+function glCard(items){
+  if(!items||!items.length) return '';
+  var h='<div class="glcard"><div class="gllab">معاني الكلمات</div>';
+  items.forEach(function(g){ h+='<div class="glrow"><b>'+g[0]+'</b> = '+g[1]+'</div>'; });
+  return h+'</div>';
+}
+function renderStoryFull(x){
+  var s='<div class="top"><button class="back" data-go="stories">›</button><div class="mid"><b>تَوبة</b><i class="gld">إسماعيل الجمل</i><i class="snm">'+x.name+'</i></div><span class="tsp"></span></div>';
+  s+='<div class="mcard"><div class="txt" style="font-size:16px;line-height:1.95">'+x.intro+'</div><div class="src">'+ar(x.wc)+' كلمة — '+ar(x.verses.length)+' '+aw(x.verses.length)+' — '+ar(x.hadiths.length)+' '+hw(x.hadiths.length)+'</div></div>';
+  if(x.introAm) s+=amCard([x.introAm]);
+  if(x.introGl) s+=glCard(x.introGl);
+  (x.parts||[]).forEach(function(pt){
+    s+='<div class="lab">'+pt.h+'</div>';
+    pt.p.forEach(function(p){ s+='<div class="mcard" style="padding:15px 18px"><div class="txt" style="font-size:16px;line-height:2">'+p+'</div></div>'; });
+    if(pt.am) s+=amCard(pt.am);
+    if(pt.gl) s+=glCard(pt.gl);
+  });
+  s+='<div class="lab">من القرآن</div>';
+  (x.verses||[]).forEach(function(v){
+    s+='<div class="mcard" style="padding:16px 18px"><div class="txt quran" style="font-size:20px;line-height:2.15">'+v[2]+'</div><div class="src">سورة '+v[0]+' · آية '+ar(v[1])+'</div></div>';
+    if(v[3]) s+=amCard([v[3]]);
+  });
+  s+='<div class="lab">من السنة</div>';
+  (x.hadiths||[]).forEach(function(hd){
+    s+='<div class="mcard" style="padding:16px 18px"><div class="txt" style="font-size:16.5px;line-height:2">«'+hd.matn+'»</div><div class="rawi">عن '+hd.rawi+' رضي الله عنه</div><div class="src">رواه '+hd.src.replace('صحيح ','').replace('سنن ','')+' · '+hd.num+' · '+hd.grade+(hd.part?' · '+hd.part:'')+'</div>';
+    if(hd.isnad) s+='<details><summary>السند</summary><div class="di">'+hd.isnad+'</div></details>';
+    s+='</div>';
+    if(hd.am) s+=amCard([hd.am]);
+  });
+  s+='<div class="lab">الدرس</div>';
+  (x.lesson||[]).forEach(function(l,i){ s+='<div class="mcard" style="padding:14px 18px"><div class="txt" style="font-size:16px;line-height:1.9">'+ar(i+1)+'. '+l+'</div></div>'; });
+  s+='<div class="note">القصة كلها من الآيات والأحاديث الصحيحة المذكورة بأرقامها، من غير إسرائيليات ولا روايات ضعيفة. والسطر اللي تحت كل مستطيل شرح بالعامية لنفس الكلام، مش زيادة عليه.</div>';
+  $('#scr-story').innerHTML=s;
+}
 function renderStory(id){
   var x=null; (window.STORIES||[]).forEach(function(y){ if(y.id===id) x=y; }); if(!x) return go('stories');
+  if(x.full) return renderStoryFull(x);
   var s='<div class="top"><button class="back" data-go="stories">›</button><div class="mid"><b>تَوبة</b><i class="gld">إسماعيل الجمل</i><i class="snm">'+x.name+'</i></div><span class="tsp"></span></div>';
   s+='<div class="mcard"><div class="txt" style="font-size:16px;line-height:1.95">'+x.summary+'</div></div>';
   (x.sections||[]).forEach(function(sec){
