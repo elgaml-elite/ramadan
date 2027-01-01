@@ -1,4 +1,4 @@
-var C='tawba-v7';
+var C='tawba-v8';
 var F=['./','./index.html','./app.css','./app.js','./js/prayer.js','./js/glass.js','./js/mushaf.js','./data/sins.js','./data/occasions.js','./manifest.webmanifest',
 './fonts/Amiri-Regular.ttf','./fonts/Amiri-Bold.ttf','./data/messages.js','./data/quran.js',
 './img/icon-192.png','./img/icon-512.png','./img/d4iftar.jpg','./img/d4welcome.jpg','./img/d4quran.jpg'];
