@@ -249,6 +249,62 @@ nav .nv.on svg{color:var(--forest)}
   *{animation:none!important;transition:none!important}
 }
 
+/* ================= أيقونات زجاجية ================= */
+.gic{display:inline-flex;align-items:center;justify-content:center;width:var(--sz);height:var(--sz);
+  border-radius:calc(var(--sz)*.32);flex:0 0 auto;position:relative;
+  background:
+    radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.55), rgba(255,255,255,0) 58%),
+    linear-gradient(150deg, rgba(139,123,255,.78) 0%, rgba(96,60,226,.86) 48%, rgba(40,16,110,.92) 100%);
+  border:1px solid rgba(255,255,255,.30);
+  backdrop-filter:blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.5),
+    inset 0 -10px 18px rgba(20,6,70,.55),
+    0 6px 16px rgba(64,30,170,.30),
+    0 0 0 3px rgba(108,72,235,.10);
+  overflow:hidden}
+.gic:after{content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);pointer-events:none}
+.gic svg{width:calc(var(--sz)*.74);height:calc(var(--sz)*.74);position:relative;z-index:1;
+  filter:drop-shadow(0 1px 1px rgba(20,6,70,.55))}
+.gic.flat{background:none;border:none;box-shadow:none;border-radius:0;overflow:visible}
+.gic.flat:after{display:none}
+.gic.flat svg{width:100%;height:100%;stroke:#8B7BFF}
+.gic.lg{--sz:52px}
+.gic.sm{--sz:34px}
+
+/* nav: شرائح زجاجية صغيرة */
+nav .nv .gic{margin:0 auto 4px;display:flex}
+nav .nv .gic{--sz:26px !important;border-radius:9px}
+nav .nv{font-size:10.5px;line-height:1.2}
+nav .nv.on .gic{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(20,6,70,.5),0 4px 14px rgba(64,30,170,.45),0 0 0 3px rgba(108,72,235,.18)}
+/* كروت: أيقونة أوضح */
+.msgcard .mi .gic,.qc .ic .gic{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -10px 20px rgba(20,6,70,.5),0 8px 18px rgba(64,30,170,.28)}
+.gic svg{stroke-width:1.55}
+
+/* ================= القبلة ================= */
+.qbwrap{position:relative;width:min(72vw,272px);height:min(72vw,272px);margin:2px auto 0}
+.qbros{position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,#FFFDF7,#F4EBD8 70%,#EFE4CC);
+  box-shadow:inset 0 0 0 1px #E6D9BC, inset 0 2px 10px rgba(255,255,255,.9), 0 12px 28px rgba(30,68,54,.16);
+  transition:transform .18s linear}
+.qbros:before{content:'';position:absolute;inset:18px;border-radius:50%;border:1px dashed #DCCDAC}
+.qbt{position:absolute;left:50%;top:50%;width:2px;margin-left:-1px;transform-origin:50% 0;border-radius:2px}
+.qbn{position:absolute;font:700 13px/1 Amiri,serif;color:#8A7A52}
+.qbn.n{top:10px;left:50%;transform:translateX(-50%);color:#B4472F;font-size:15px}
+.qbn.s{bottom:10px;left:50%;transform:translateX(-50%)}
+.qbn.e{top:50%;right:12px;transform:translateY(-50%)}
+.qbn.w{top:50%;left:12px;transform:translateY(-50%)}
+.qbka{position:absolute;inset:0;transform-origin:50% 50%}
+.qbki{position:absolute;left:50%;top:20px;width:40px;height:40px;border-radius:13px;transform:translateX(-50%);
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#25543F,#123027);box-shadow:0 8px 18px rgba(30,68,54,.32)}
+.qbptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;
+  border-left:10px solid transparent;border-right:10px solid transparent;border-top:15px solid #1E4436}
+.qbnow{text-align:center;margin:10px 0 18px}
+.qbnow b{display:block;font:700 36px/1.15 Amiri,serif;color:#1E4436}
+.qbnow span{display:block;font-size:13px;color:#5B6B5E;margin:8px auto 0;max-width:250px;line-height:1.8}
+
 /* على الشاشات الكبيرة: التطبيق يفضل بعرض موبايل في النص بدل ما يتمدد */
 @media (min-width:520px){
   html,body{background:#EFE6D4}
