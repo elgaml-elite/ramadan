@@ -219,12 +219,16 @@ function openSurah(n){
     $('#rdBody').innerHTML=b; $('#rdBody').scrollTop=0; $('#reader').classList.add('on');
     state.lastRead={s:n,a:1}; save(); });
 }
+var FEM=['عائشة','أم سلمة','حفصة','أسماء بنت أبي بكر','أم عطية','أم حبيبة','صفية','ميمونة','جويرية','زينب','فاطمة','أم أيمن','أم هانئ','سودة'];
+function rawiPron(r){ for(var i=0;i<FEM.length;i++) if((r||'').indexOf(FEM[i])===0) return 'عنها'; return 'عنه'; }
 function renderMessage(){
   loadMsgs(function(){
     var idx=dayNum(), m=msgOf(idx);
     var s=topBar('رسالة اليوم','يوم '+(ramadanDay()||hijriText()));
     s+='<div class="mcard"><div class="kind">'+m.type+'</div><div class="txt">«'+m.text+'»</div>'+
-       '<div class="rawi">عن '+m.rawi+' رضي الله عنه</div><div class="src">رواه '+m.book.replace('صحيح ','')+' · '+ar(m.number)+'</div></div>';
+       '<div class="rawi">عن '+m.rawi+' رضي الله '+rawiPron(m.rawi)+'</div>'+
+       '<div class="src">'+(m.src || ('رواه '+m.book.replace('صحيح ','')+' · '+ar(m.number)))+
+       (m.grade? ' · '+m.grade : '')+'</div></div>';
     s+='<button class="cta" id="tomorrowBtn">رسالة بكرة</button>';
     s+='<div class="note">رسالة واحدة كل يوم في الساعة '+state.settings.notifTime+'، ومحتواها جوّا التطبيق.</div>';
     s+='<div class="lab">الرسائل السابقة</div><div class="prev">';
@@ -239,7 +243,7 @@ function renderMore(){
   s+='<div class="sgrp">';
   rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+GIC(r[2],34)+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٧ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٨ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
@@ -290,7 +294,7 @@ function scheduleNotif(){
   if(!msgs) return;
   var m=msgOf(dayNum()), t=state.settings.notifTime.split(':'), h=+t[0], mi=+t[1];
   var body=m.text.length>110? (m.text.slice(0,110).replace(/\s+\S*$/,'')+'…') : m.text;
-  body+='\nعن '+m.rawi+' رضي الله عنه · '+m.book+' '+m.number;
+  body+='\nعن '+m.rawi+' رضي الله '+rawiPron(m.rawi)+' · '+(m.src||(m.book+' '+m.number));
   if(isNative()&&window.AndroidBridge.scheduleDaily){
     window.AndroidBridge.scheduleDaily(h,mi,'رسالة اليوم · '+m.type,body);
   }
