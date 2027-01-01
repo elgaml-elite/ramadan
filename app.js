@@ -243,7 +243,7 @@ function renderMore(){
   s+='<div class="sgrp">';
   rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+GIC(r[2],34)+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫١٠ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة '+(window.APP_VERSION?ar(window.APP_VERSION.replace('.','٫')):'—')+' · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
