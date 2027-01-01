@@ -1,4 +1,4 @@
-/* تَوبة — تطبيق إسلامي (أوفلاين بالكامل) */
+/* سكينة — تطبيق رمضان (أوفلاين بالكامل) */
 (function(){
 'use strict';
 var DEF={settings:{notifOn:true,notifTime:'11:00',preAdhan:true,fontScale:1,city:'القاهرة'},habits:{},lastRead:{s:1,a:1},streak:0,seen:{}};
@@ -56,15 +56,16 @@ function toast(t){ var e=$('#toast'); e.textContent=t; e.classList.add('on'); cl
 
 function go(name){ cur=name; document.querySelectorAll('.scr').forEach(function(s){ s.classList.remove('on'); });
   var s=$('#scr-'+name); if(!s) return; s.classList.add('on'); $('#main').scrollTop=0;
-  var tabMap={home:'home',prayer:'prayer',quran:'quran',habits:'habits',message:'more',settings:'more',more:'more',sins:'more',sin:'more'};
+  var tabMap={home:'home',prayer:'prayer',qibla:'prayer',quran:'quran',habits:'habits',message:'more',settings:'more',more:'more',sins:'more',sin:'more'};
   var active=tabMap[name]||name;
   document.querySelectorAll('nav .nv').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-go')===active); });
-  ({home:renderHome,prayer:renderPrayer,quran:renderQuran,habits:renderHabits,message:renderMessage,settings:renderSettings,more:renderMore,sins:renderSins})[name](); }
+  if(name!=='qibla'&&window.NativeCompass&&window.NativeCompass.stop){try{window.NativeCompass.stop();}catch(e){}}
+  ({home:renderHome,prayer:renderPrayer,qibla:renderQibla,quran:renderQuran,habits:renderHabits,message:renderMessage,settings:renderSettings,more:renderMore,sins:renderSins})[name](); }
 
 function svg(p,w){ return '<svg width="'+(w||17)+'" height="'+(w||17)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
 var IC={"home":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","book":"<path d=\"M12 5v16\" /> <path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 6v6l4 2\" />","cal":"<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />","more":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" />","moon":"<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","bm":"<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\" />","hl":"<path d=\"m9 11-6 6v3h9l3-3\" /> <path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\" />","pen":"<path d=\"M13 21h8\" /> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","undo":"<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" />","menu":"<path d=\"M4 5h16\" /> <path d=\"M4 12h16\" /> <path d=\"M4 19h16\" />","gear":"<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","chev":"<path d=\"m9 18 6-6-6-6\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","mail":"<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\" /> <rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","search":"<path d=\"m21 21-4.34-4.34\" /> <circle cx=\"11\" cy=\"11\" r=\"8\" />","flame":"<path d=\"M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4\" />","drop":"<path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7\" />","spark":"<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /> <path d=\"M20 2v4\" /> <path d=\"M22 4h-4\" /> <circle cx=\"4\" cy=\"20\" r=\"2\" />"};
 
-function topBar(title,sub,right){ return '<div class="top"><button class="bel" data-go="settings">'+svg(IC.bell,19)+'</button>'+
+function topBar(title,sub,right){ return '<div class="top"><button class="bel" data-go="settings">'+GIC('lantern',20,1)+'</button>'+
   '<div class="mid"><b>'+title+'</b><i>'+(sub||'')+'</i></div>'+
   '<div class="av">إ</div></div>'; }
 
@@ -84,38 +85,38 @@ function renderHome(){
   s+=updateCard();
   s+='<div class="lab">وصول سريع</div>';
   s+='<div class="qa">'+
-     '<button class="qc" data-go="prayer"><span class="ic">'+svg(IC.clock)+'</span>الصلاة</button>'+
-     '<button class="qc" data-go="habits"><span class="ic">'+svg(IC.check)+'</span>العادات</button>'+
-     '<button class="qc" data-go="quran"><span class="ic">'+svg(IC.book)+'</span>المصحف</button>'+
-     '<button class="qc" data-go="message"><span class="ic">'+svg(IC.mail)+'</span>رسالة اليوم</button></div>';
+     '<button class="qc" data-go="prayer"><span class="ic">'+GIC('sunrise',42)+'</span>الصلاة</button>'+
+     '<button class="qc" data-go="habits"><span class="ic">'+GIC('mat',42)+'</span>العادات</button>'+
+     '<button class="qc" data-go="quran"><span class="ic">'+GIC('quran',42)+'</span>المصحف</button>'+
+     '<button class="qc" data-go="message"><span class="ic">'+GIC('hand',42)+'</span>رسالة اليوم</button></div>';
   if(r){ s+='<div class="ifs"><img src="img/d4iftar.jpg" alt=""><div class="shade"></div><div class="t"><b>إفطار اليوم</b><span>'+fmtH(t.maghrib)+' · باقي '+ar(hms(iftarLeft).slice(0,5))+'</span></div></div>'; }
   else { var nx=nextPrayer(); s+='<div class="ifs np" style="background:linear-gradient(135deg,#123A2B,#1E5A44)"><div class="shade" style="background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.05))"></div><div class="t"><b>الصلاة الجاية · '+nx.p.name+'</b><span>'+fmtH(nx.p.h)+' · باقي '+ar(hms(nx.left).slice(0,5))+'</span></div></div>'; }
   s+='<div class="lab" style="padding-bottom:0">وِرد اليوم · '+done+' من '+total+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>';
-  if(occ){ s+='<div class="msgcard" style="background:#F7EFE0"><span class="mi">'+svg(IC.cal)+'</span><span class="mx"><b>'+occ.name+'</b><span>'+(occ.days===0?'النهاردة':('باقي '+ar(occ.days)+' يوم'))+'</span></span><span class="mc">‹</span></div>'; }
-  s+='<div class="msgcard" data-go="sins" style="background:#FBF3E4"><span class="mi">'+svg(IC.star)+'</span><span class="mx"><b>الابتعاد عن الذنب</b><span>خطوات عملية لخمس حاجات</span></span><span class="mc">‹</span></div>';
-  s+='<button class="msgcard" data-go="message"><span class="mi">'+svg(IC.mail)+'</span><span class="mx"><b>رسالة اليوم</b><span>'+m.type+' · '+m.rawi+' رضي الله عنه</span></span><span class="mc">‹</span></button>';
+  if(occ){ s+='<div class="msgcard" style="background:#F7EFE0"><span class="mi">'+GIC('lantern',40)+'</span><span class="mx"><b>'+occ.name+'</b><span>'+(occ.days===0?'النهاردة':('باقي '+ar(occ.days)+' يوم'))+'</span></span><span class="mc">‹</span></div>'; }
+  s+='<div class="msgcard" data-go="sins" style="background:#FBF3E4"><span class="mi">'+GIC('mosque',40)+'</span><span class="mx"><b>الابتعاد عن الذنب</b><span>خطوات عملية لخمس حاجات</span></span><span class="mc">‹</span></div>';
+  s+='<button class="msgcard" data-go="message"><span class="mi">'+GIC('hand',40)+'</span><span class="mx"><b>رسالة اليوم</b><span>'+m.type+' · '+m.rawi+' رضي الله عنه</span></span><span class="mc">‹</span></button>';
   $('#scr-home').innerHTML=s;
 }
 function renderPrayer(){
   var nx=nextPrayer(), t=nx.t, s='';
   s+=topBar('الصلاة',city()[0]);
-  s+='<div class="hero"><div class="city">'+svg(IC.pin,13)+' '+city()[0]+'</div><div class="ttl">باقي على '+(nx.p.name)+'</div>'+
+  s+='<div class="hero"><div class="city">'+GIC('compass',20,1)+' '+city()[0]+'</div><div class="ttl">باقي على '+(nx.p.name)+'</div>'+
      '<div class="cd">'+ar(hms(nx.left))+'</div><div class="sub">'+(nx.today?'النهاردة':'بكرة')+' · '+ar(fmtH(nx.p.h))+'</div></div>';
   s+='<div class="card">';
   PRAYERS.forEach(function(p){ var cls = nx.today&&nx.p.k===p[0]?'on':(t[p[0]]<nowH()?'past':'');
-    s+='<div class="row '+cls+'"><div class="l">'+svg(IC.clock)+p[1]+'</div><b>'+ar(fmtH(t[p[0]]))+'</b></div>'; });
+    s+='<div class="row '+cls+'"><div class="l">'+GIC('sunrise',20,1)+p[1]+'</div><b>'+ar(fmtH(t[p[0]]))+'</b></div>'; });
   if(ramadanDay()){
-    s+='<div class="row"><div class="l">'+svg(IC.moon)+'الإمساك</div><b>'+ar(fmtH(t.imsak))+'</b></div>';
-    s+='<div class="row"><div class="l">'+svg(IC.moon)+'الإفطار</div><b>'+ar(fmtH(t.maghrib))+'</b></div>';
+    s+='<div class="row"><div class="l">'+GIC('moon',20,1)+'الإمساك</div><b>'+ar(fmtH(t.imsak))+'</b></div>';
+    s+='<div class="row"><div class="l">'+GIC('moon',20,1)+'الإفطار</div><b>'+ar(fmtH(t.maghrib))+'</b></div>';
   } else {
-    s+='<div class="row"><div class="l">'+svg(IC.sun)+'الشروق</div><b>'+ar(fmtH(t.sunrise))+'</b></div>';
-    s+='<div class="row"><div class="l">'+svg(IC.pin)+'القبلة</div><b>'+qiblaText()+'</b></div>';
+    s+='<div class="row"><div class="l">'+GIC('sunrise',20,1)+'الشروق</div><b>'+ar(fmtH(t.sunrise))+'</b></div>';
+    s+='<div class="row" data-go="qibla"><div class="l">'+GIC('compass',20,1)+'القبلة<div class="st">اضغط للبوصلة</div></div><b>'+qiblaText()+' ›</b></div>';
   }
   s+='</div>';
   if(!ramadanDay()){
-    s+='<div class="sgrp"><div class="srow" style="align-items:flex-start"><div class="l" style="align-items:flex-start;line-height:1.7">'+svg(IC.star)+'<span>السنن الرواتب<div class="st">٢ قبل الفجر · ٤ قبل الظهر و٢ بعده · ٢ بعد المغرب · ٢ بعد العشاء</div></span></div></div></div>';
+    s+='<div class="sgrp"><div class="srow" style="align-items:flex-start"><div class="l" style="align-items:flex-start;line-height:1.7">'+GIC('star',20,1)+'<span>السنن الرواتب<div class="st">٢ قبل الفجر · ٤ قبل الظهر و٢ بعده · ٢ بعد المغرب · ٢ بعد العشاء</div></span></div></div></div>';
   }
-  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.bell)+'تنبيه قبل الأذان ١٠ دقايق</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div></div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+GIC('lantern',20,1)+'تنبيه قبل الأذان ١٠ دقايق</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div></div>';
   s+='<div class="note">المواقيت محسوبة على الجهاز (طريقة الهيئة المصرية العامة للمساحة): الفجر ١٩٫٥° والعشاء ١٧٫٥°'+(ramadanDay()?'، والإمساك ١٠ دقايق قبل الفجر':'')+'.</div>';
   $('#scr-prayer').innerHTML=s;
 }
@@ -137,7 +138,7 @@ function renderHabits(){
      '<text x="55" y="70" text-anchor="middle" font-size="11" fill="#8B978C" font-family="Amiri,serif">من '+total+'</text></svg></div>';
   s+='<div class="rows">';
   HABITS.forEach(function(h){ var on=!!d[h[0]];
-    s+='<div class="hr '+(on?'done':'')+'" data-habit="'+h[0]+'"><div class="l"><span class="ic">'+svg(IC.check)+'</span><span>'+h[1]+(h[2]?'<div class="st">'+h[2]+'</div>':'')+'</span></div>'+
+    s+='<div class="hr '+(on?'done':'')+'" data-habit="'+h[0]+'"><div class="l"><span class="ic">'+GIC('mat',20,1)+'</span><span>'+h[1]+(h[2]?'<div class="st">'+h[2]+'</div>':'')+'</span></div>'+
        '<div class="chk">'+svg('<path d="M5 12l4 4 10-10"/>',16)+'</div></div>'; });
   s+='</div>';
   s+='<div class="note">الستريك: '+streakDays()+' يوم ورا بعض. كل ما تخلّص الأربعة في يوم، الستريك يزيد يوم.</div>';
@@ -226,18 +227,18 @@ function renderMessage(){
 }
 function renderMore(){
   var s=topBar('المزيد','كل حاجة على الجهاز');
-  var rows=[['message','رسالة اليوم',IC.mail],['sins','الابتعاد عن الذنب',IC.star],['settings','الإعدادات',IC.clock]];
+  var rows=[['qibla','القبلة والاتجاهات','compass'],['message','رسالة اليوم','hand'],['sins','الابتعاد عن الذنب','mosque'],['settings','الإعدادات','lantern']];
   s+='<div class="sgrp">';
-  rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+svg(r[2])+r[1]+'</div><div class="v">‹</div></div>'; });
+  rows.forEach(function(r){ s+='<div class="srow" data-go="'+r[0]+'"><div class="l">'+GIC(r[2],34)+r[1]+'</div><div class="v">‹</div></div>'; });
   s+='</div>';
-  s+='<div class="note">تَوبة · نسخة ١٫٥ · إعداد إسماعيل الجمل · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٥ · أوفلاين بالكامل، من غير حساب ولا سيرفر.</div>';
   $('#scr-more').innerHTML=s;
 }
 function renderSins(){
   var s=topBar('الابتعاد عن الذنب','خطوات، مش وعظ');
   s+='<div class="note" style="text-align:right">اختار الحاجة اللي عايز تشتغل عليها، وهتلاقي ٤ خطوات مرتبة: المحفّز، البديل، البيئة، المتابعة — ومعاها الأدلة من القرآن والسنة. مفيش أي حاجة بتتسجل عنك.</div>';
   s+='<div class="sgrp">';
-  (window.SINS||[]).forEach(function(x){ s+='<div class="srow" data-sin="'+x.id+'"><div class="l">'+svg(IC.star)+'<span>'+x.title+'<div class="st" style="font-size:11.5px;color:#8B978C">'+x.sub+'</div></span></div><div class="v">‹</div></div>'; });
+  (window.SINS||[]).forEach(function(x){ s+='<div class="srow" data-sin="'+x.id+'"><div class="l">'+GIC('star',20,1)+'<span>'+x.title+'<div class="st" style="font-size:11.5px;color:#8B978C">'+x.sub+'</div></span></div><div class="v">‹</div></div>'; });
   s+='</div>';
   $('#scr-sins').innerHTML=s;
 }
@@ -256,19 +257,19 @@ function renderSin(id){
 function renderSettings(){
   var s=topBar('الإعدادات','كل حاجة على الجهاز');
   s+='<div class="sgrp">'+
-    '<div class="srow"><div class="l">'+svg(IC.bell)+'إشعار رسالة اليوم</div><div class="sw'+(state.settings.notifOn?'':' off')+'" data-tgl="notifOn"></div></div>'+
-    '<div class="srow"><div class="l">'+svg(IC.clock)+'وقت الإشعار</div><input type="time" id="notifTime" value="'+state.settings.notifTime+'"></div>'+
+    '<div class="srow"><div class="l">'+GIC('lantern',20,1)+'إشعار رسالة اليوم</div><div class="sw'+(state.settings.notifOn?'':' off')+'" data-tgl="notifOn"></div></div>'+
+    '<div class="srow"><div class="l">'+GIC('sunrise',20,1)+'وقت الإشعار</div><input type="time" id="notifTime" value="'+state.settings.notifTime+'"></div>'+
     '</div>';
-  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.bell)+'تنبيه قبل الأذان</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div>'+
-    '<div class="srow"><div class="l">'+svg(IC.pin)+'المدينة</div><select id="citySel" style="font-family:inherit;font-size:15px;color:#A87F3C;background:transparent;border:none">'+
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+GIC('lantern',20,1)+'تنبيه قبل الأذان</div><div class="sw'+(state.settings.preAdhan?'':' off')+'" data-tgl="preAdhan"></div></div>'+
+    '<div class="srow"><div class="l">'+GIC('compass',20,1)+'المدينة</div><select id="citySel" style="font-family:inherit;font-size:15px;color:#A87F3C;background:transparent;border:none">'+
     CITIES.map(function(c){return '<option'+(c[0]===state.settings.city?' selected':'')+'>'+c[0]+'</option>';}).join('')+'</select></div></div>';
-  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.book)+'حجم خط التطبيق</div><div class="v"><button class="back" id="fsMinus" style="width:32px;height:32px;display:inline-flex">−</button> <button class="back" id="fsPlus" style="width:32px;height:32px;display:inline-flex">+</button></div></div></div>';
-  s+='<div class="sgrp"><div class="srow" id="expBtn"><div class="l">'+svg(IC.book)+'نسخة احتياطية للمصحف</div><div class="v">حفظ</div></div>'+
-     '<div class="srow" id="impBtn"><div class="l">'+svg(IC.book)+'استرجاع نسخة احتياطية</div><div class="v">فتح</div></div></div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+GIC('quran',20,1)+'حجم خط التطبيق</div><div class="v"><button class="back" id="fsMinus" style="width:32px;height:32px;display:inline-flex">−</button> <button class="back" id="fsPlus" style="width:32px;height:32px;display:inline-flex">+</button></div></div></div>';
+  s+='<div class="sgrp"><div class="srow" id="expBtn"><div class="l">'+GIC('quran',20,1)+'نسخة احتياطية للمصحف</div><div class="v">حفظ</div></div>'+
+     '<div class="srow" id="impBtn"><div class="l">'+GIC('quran',20,1)+'استرجاع نسخة احتياطية</div><div class="v">فتح</div></div></div>';
   s+='<div class="note">النسخة الاحتياطية بتحفظ المرجعيات والهايلايت ورسم القلم في ملف على جهازك — تفضل معاك حتى لو مسحت التطبيق وثبّته تاني. مفيش أي حاجة بتطلع على سيرفر.</div>';
-  s+='<div class="sgrp"><div class="srow"><div class="l">'+svg(IC.mail)+'جرّب إشعار دلوقتي</div><button class="back" id="testNotif" style="width:auto;padding:0 14px;height:34px;font-size:13px">جرّب</button></div></div>';
+  s+='<div class="sgrp"><div class="srow"><div class="l">'+GIC('hand',20,1)+'جرّب إشعار دلوقتي</div><button class="back" id="testNotif" style="width:auto;padding:0 14px;height:34px;font-size:13px">جرّب</button></div></div>';
   s+='<div class="note" id="notifNote"></div>';
-  s+='<div class="note">تَوبة · نسخة ١٫٥ · إعداد إسماعيل الجمل · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
+  s+='<div class="note">تَوبة · إسماعيل الجمل · نسخة ١٫٥ · أوفلاين بالكامل، من غير حساب ولا سيرفر. الرسائل من صحيح البخاري وصحيح مسلم.</div>';
   $('#scr-settings').innerHTML=s;
   var note=$('#notifNote');
   if(isNative()) note.innerHTML='الإشعارات على أندرويد بتتظبط على الجهاز. لو قفلت إشعارات التطبيق من إعدادات الموبايل مش هتوصل.';
@@ -314,6 +315,80 @@ function intro(){
     clearTimeout(t); e.classList.add('step2'); setTimeout(done,600);
   }
 }
+
+/* ================= القبلة والاتجاهات ================= */
+var MAKKAH=[21.4225,39.8262];
+var QIB_KABA='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E7C87A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6 20 7v10l-8 4.4L4 17V7z"/><path d="M4 9.4 12 13l8-3.6"/><path d="M12 13v8.4"/><path d="M4.4 10.2h15.2" stroke-width="2.4" opacity=".85"/></svg>';
+function haversineKm(a,b){ var R=6371, dLat=(b[0]-a[0])*Math.PI/180, dLon=(b[1]-a[1])*Math.PI/180,
+  la1=a[0]*Math.PI/180, la2=b[0]*Math.PI/180;
+  var h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.min(1,Math.sqrt(h))); }
+function distMakkah(){ var c=city(); return Math.round(haversineKm([c[1],c[2]],MAKKAH)); }
+function dirWord(deg){ var d=['شمال','شمال شرق','شرق','جنوب شرق','جنوب','جنوب غرب','غرب','شمال غرب'];
+  return d[Math.round((((deg%360)+360)%360)/45)%8]; }
+function qbRose(){
+  var s='', i, a;
+  for(i=0;i<72;i++){ a=i*5; var long=(i%6===0);
+    s+='<div class="qbt" style="transform:rotate('+a+'deg);height:calc(50% - '+(long?'9px':'17px')+');background:'+(long?'#CBB98F':'#E3D8C0')+'"></div>'; }
+  s+='<div class="qbn n">ش</div><div class="qbn e">ق</div><div class="qbn s">ج</div><div class="qbn w">غ</div>';
+  return s;
+}
+var hdg=null, hdgListen=false, hdgNoSensor=false;
+function startHeading(){
+  if(!hdgListen){
+    hdgListen=true;
+    window.addEventListener('deviceorientationabsolute', onOrient, true);
+    window.addEventListener('deviceorientation', onOrient, true);
+  }
+  if(window.NativeCompass&&window.NativeCompass.start){ try{ window.NativeCompass.start(); }catch(e){} }
+  clearInterval(window._qbPoll); window._qbPoll=setInterval(pollHeading,200);
+  setTimeout(function(){ if(cur==='qibla'&&hdg===null){ hdgNoSensor=true; paintHeading(); } },1800);
+}
+function onOrient(ev){
+  var h=null;
+  if(typeof ev.webkitCompassHeading==='number'&&!isNaN(ev.webkitCompassHeading)) h=ev.webkitCompassHeading;
+  else if(typeof ev.alpha==='number'&&!isNaN(ev.alpha)) h=(360-ev.alpha)%360;
+  if(h!=null){ hdg=((h%360)+360)%360; hdgNoSensor=false; paintHeading(); }
+}
+function pollHeading(){
+  if(!window.NativeCompass||!window.NativeCompass.heading) return;
+  try{ var v=parseFloat(window.NativeCompass.heading()); if(!isNaN(v)&&v>=0){ hdg=v; hdgNoSensor=false; paintHeading(); } }catch(e){}
+}
+function paintHeading(){
+  if(cur!=='qibla') return;
+  var q=qiblaDeg(), dial=$('#qbDial'); if(!dial) return;
+  var use=(hdg===null?0:hdg);
+  dial.style.transform='rotate('+(-use).toFixed(1)+'deg)';
+  var ka=$('#qbKa'); if(ka){ ka.style.transform='rotate('+q+'deg)';
+    var ki=ka.firstChild; if(ki) ki.style.transform='translateX(-50%) rotate('+((use-q)).toFixed(1)+'deg)'; }
+  var rel=((q-use)%360+360)%360, turn=rel>180?360-rel:rel, side=rel>180?'شمال':'يمين';
+  var rd=$('#qbRel'), hint=$('#qbHint'), head=$('#qbHead');
+  if(rd) rd.textContent=ar(Math.round(turn))+'°';
+  if(hint){
+    if(hdgNoSensor){ hint.textContent='مفيش حساس اتجاه في الجهاز — القبلة على '+ar(Math.round(q))+'° من الشمال ('+dirWord(q)+')'; }
+    else if(hdg===null){ hint.textContent='بنجهّز البوصلة…'; }
+    else if(turn<=5){ hint.textContent='قصادك — انت في اتجاه الكعبة'; }
+    else { hint.textContent='لف الموبايل '+side+' '+ar(Math.round(turn))+'° لحد ما الكعبة تيجي قصاد السهم'; }
+  }
+  if(head) head.textContent = hdg===null ? '—' : ar(Math.round(hdg))+'°';
+}
+function renderQibla(){
+  var c=city(), q=qiblaDeg(), d=distMakkah(), s='';
+  s+=topBar('القبلة','اتجاه الكعبة من '+c[0]);
+  s+='<div class="qbwrap"><div class="qbros" id="qbDial">'+qbRose()+
+     '<div class="qbka" id="qbKa" style="transform:rotate('+q+'deg)"><div class="qbki">'+QIB_KABA+'</div></div>'+
+     '</div><div class="qbptr"></div></div>';
+  s+='<div class="qbnow"><b id="qbRel">'+ar(Math.round(q))+'°</b><span id="qbHint">بنجهّز البوصلة…</span></div>';
+  s+='<div class="card">'+
+     '<div class="row"><div class="l">'+GIC('compass',20,1)+'قبلة '+c[0]+'</div><b>'+ar(Math.round(q))+'° · '+dirWord(q)+'</b></div>'+
+     '<div class="row"><div class="l">'+GIC('pin',20,1)+'المسافة للكعبة</div><b>'+ar(d)+' كم</b></div>'+
+     '<div class="row"><div class="l">'+GIC('lantern',20,1)+'بوصلة الجهاز</div><b id="qbHead">—</b></div>'+
+     '</div>';
+  s+='<div class="note">القبلة محسوبة من إحداثيات '+c[0]+' بالحساب الجيوديسي للكعبة (٢١٫٤٢٢٥، ٣٩٫٨٢٦٢). البوصلة المغناطيسية بتفرق عن الشمال الحقيقي بحوالي ٤–٥ درجات في مصر، فخلّي الموبايل بعيد عن المعادن وحرّكه على شكل ٨ لو الرقم مش ثابت.</div>';
+  $('#scr-qibla').innerHTML=s;
+  startHeading(); paintHeading();
+}
+
 function bind(){
   document.body.addEventListener('click',function(ev){
     var t=ev.target.closest('[data-go]'); if(t){ go(t.getAttribute('data-go')); return; }
@@ -347,7 +422,14 @@ function bind(){
   });
   setInterval(function(){ if(cur==='prayer'||cur==='home'){ var h=$('#scr-'+cur+' .cd'); if(h){ var nx=nextPrayer(); h.textContent=hms(nx.left); } } },1000);
 }
-function boot(){
+function fillNav(){
+  var map={home:'mosque',quran:'quran',prayer:'sunrise',habits:'mat',more:'lantern'};
+  document.querySelectorAll('nav .nv').forEach(function(b){
+    var sp=b.querySelector('.nvi'); if(!sp) return;
+    sp.outerHTML=GIC(map[b.getAttribute('data-go')]||'star',30);
+  });
+}
+function boot(){ fillNav();
   fs=state.settings.fontScale||1; document.documentElement.style.setProperty('--fs',fs.toFixed(2));
   var q=location.search||'', h=location.hash||'';
   if(q.indexOf('noanim')>=0){ var st=document.createElement('style'); st.textContent='*{animation:none!important;transition:none!important}'; document.head.appendChild(st); }
