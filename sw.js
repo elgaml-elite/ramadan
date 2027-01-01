@@ -1,4 +1,4 @@
-var C='sakina-v3';
+var C='sakina-v4';
 var F=['./','./index.html','./app.css','./app.js','./js/prayer.js','./js/mushaf.js','./data/sins.js','./data/occasions.js','./manifest.webmanifest',
 './fonts/Amiri-Regular.ttf','./fonts/Amiri-Bold.ttf','./data/messages.js','./data/quran.js',
 './img/d4iftar.jpg','./img/d4welcome.jpg','./img/d4quran.jpg'];
